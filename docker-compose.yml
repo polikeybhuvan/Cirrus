@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15-alpine
@@ -12,6 +10,32 @@ services:
       POSTGRES_DB: cirrusdb
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: cirrus-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: cirrusrootpassword
+      MYSQL_DATABASE: cirrusdb
+      MYSQL_USER: cirrus
+      MYSQL_PASSWORD: cirruspassword
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7
+    container_name: cirrus-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: cirrus
+      MONGO_INITDB_ROOT_PASSWORD: cirruspassword
+    volumes:
+      - mongodb_data:/data/db
     restart: unless-stopped
 
   redis:
@@ -37,7 +61,86 @@ services:
     command: server /data --console-address ":9001"
     restart: unless-stopped
 
+  backend:
+    image: cirrus-backend:dev
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cirrus-backend
+    ports:
+      - "5000:5000"
+      - "2525:2525"
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+      SMTP_PORT: 2525
+      BASE_DOMAIN: localhost
+      DATABASE_URL: file:/usr/src/app/data/dev.db
+      JWT_SECRET: local-cirrus-demo-jwt-secret-change-before-deployment
+      ADMIN_API_KEY: local-cirrus-demo-admin-key
+      BACKUP_ENCRYPTION_KEY: local-cirrus-demo-backup-key-change-before-deployment
+      REDIS_URL: redis://redis:6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      STORAGE_ENDPOINT: http://minio:9000
+      STORAGE_ACCESS_KEY: cirrusroot
+      STORAGE_SECRET_KEY: cirrusrootpassword
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: cirrusroot
+      MINIO_SECRET_KEY: cirrusrootpassword
+      MINIO_ROOT_USER: cirrusroot
+      MINIO_ROOT_PASSWORD: cirrusrootpassword
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: cirrus
+      POSTGRES_PASSWORD: cirruspassword
+      POSTGRES_DB: cirrusdb
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_ROOT_PASSWORD: cirrusrootpassword
+      MYSQL_USER: cirrus
+      MYSQL_PASSWORD: cirruspassword
+      MONGO_HOST: mongodb
+      MONGO_PORT: 27017
+      MONGO_USER: cirrus
+      MONGO_PASSWORD: cirruspassword
+    volumes:
+      - cirrus_backend_data:/usr/src/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - postgres
+      - mysql
+      - mongodb
+      - redis
+      - minio
+    restart: unless-stopped
+
+  frontend:
+    image: cirrus-frontend:dev
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_BASE_DOMAIN: localhost
+        NEXT_PUBLIC_API_URL: http://localhost:5000
+        NEXT_PUBLIC_GITHUB_CLIENT_ID: ""
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ""
+        NEXT_PUBLIC_SERVER_IP: ""
+    container_name: cirrus-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_BASE_DOMAIN: localhost
+      NEXT_PUBLIC_API_URL: http://localhost:5000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
 volumes:
   postgres_data:
+  mysql_data:
+  mongodb_data:
   redis_data:
   minio_data:
+  cirrus_backend_data:

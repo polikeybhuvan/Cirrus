@@ -37,6 +37,22 @@ Deploy full-stack applications with automatic GitOps CI/CD, managed databases (P
 
 ---
 
+## 💻 Run a Local Demo
+
+The development Compose stack starts the dashboard, API, PostgreSQL, MySQL, MongoDB, Redis, and MinIO. It uses local-only demo credentials; do not reuse them on a public server.
+
+Requirements: Docker Desktop or Docker Engine with the Compose plugin, plus internet access for the first image build.
+
+```bash
+docker compose up --build -d
+```
+
+Open the dashboard at `http://localhost:3000` and the API at `http://localhost:5000`. To stop the stack, run `docker compose down`. Add `-v` only when you intend to erase the local database and storage volumes.
+
+Google/GitHub sign-in, GitHub App deployments, NVIDIA AI features, and outbound email need provider credentials and are not configured by the local demo defaults.
+
+---
+
 ## ⚡ Quickstart: 1-Command Installation
 
 Deploy a complete, production-ready Cirrus cluster on any Ubuntu/Debian VPS in under 3 minutes:
