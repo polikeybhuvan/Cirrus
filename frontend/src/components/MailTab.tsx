@@ -101,8 +101,8 @@ export default function MailTab() {
   const [sendOpen, setSendOpen] = useState(false);
   const [sendFrom, setSendFrom] = useState('');
   const [sendTo, setSendTo] = useState('');
-  const [sendSubject, setSendSubject] = useState('Welcome to KH Cloud Mail');
-  const [sendBody, setSendBody] = useState('<p>Hello from KH Cloud Mail Delivery System!</p><p>This email was delivered via our self-hosted transactional email infrastructure.</p>');
+  const [sendSubject, setSendSubject] = useState('Welcome to Cirrus Mail');
+  const [sendBody, setSendBody] = useState('<p>Hello from Cirrus Mail Delivery System!</p><p>This email was delivered via our self-hosted transactional email infrastructure.</p>');
   const [sending, setSending] = useState(false);
 
   // Copy helper
@@ -393,9 +393,9 @@ export default function MailTab() {
 
             {/* Quick Start / Setup Banner */}
             <div className="p-6 rounded-2xl bg-gradient-to-r from-violet-950/40 via-[#181a24] to-[#14161f] border border-violet-500/20">
-              <h2 className="text-base font-semibold text-white">How to use KH Cloud Mail</h2>
+              <h2 className="text-base font-semibold text-white">How to use Cirrus Mail</h2>
               <p className="text-xs text-zinc-300 mt-1 leading-relaxed max-w-2xl">
-                KH Cloud provides a complete replacement for Resend, SendGrid, and Mailgun. You have unlimited
+                Cirrus provides a complete replacement for Resend, SendGrid, and Mailgun. You have unlimited
                 sending capability directly from your projects with high deliverability.
               </p>
 
@@ -931,8 +931,8 @@ const transporter = nodemailer.createTransport({
 await transporter.sendMail({
   from: 'hello@${domains[0]?.domain || 'yourdomain.com'}',
   to: 'user@example.com',
-  subject: 'Hello from KH Cloud!',
-  html: '<p>Sent with unlimited KH Cloud Mail!</p>',
+  subject: 'Hello from Cirrus!',
+  html: '<p>Sent with unlimited Cirrus Mail!</p>',
 });`}
                   </pre>
                 </div>
@@ -947,7 +947,7 @@ await transporter.sendMail({
   -d '{
     "from": "hello@${domains[0]?.domain || 'yourdomain.com'}",
     "to": ["user@example.com"],
-    "subject": "Hello via KH Cloud REST API",
+    "subject": "Hello via Cirrus REST API",
     "html": "<strong>It works!</strong>"
   }'`}
                   </pre>

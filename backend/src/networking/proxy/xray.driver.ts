@@ -10,7 +10,7 @@ export class XrayDriver implements ProxyDriver {
   private readonly XRAY_IMAGE = 'ghcr.io/xtls/xray-core:1.8.24';
 
   private getContainerName(resource: NetworkResource): string {
-    return `kh-cloud-proxy-${resource.id}`;
+    return `cirrus-proxy-${resource.id}`;
   }
 
   private getVolumeName(resource: NetworkResource): string {
@@ -67,7 +67,7 @@ export class XrayDriver implements ProxyDriver {
     const hostRules = hostnames.map(h => `Host(\`${h}\`)`).join(' || ');
     return [
       `traefik.enable=true`,
-      `traefik.docker.network=kh-cloud-network`,
+      `traefik.docker.network=cirrus-network`,
       `traefik.http.routers.${containerName}.rule=(${hostRules}) && PathPrefix(\`${path}\`)`,
       `traefik.http.routers.${containerName}.entrypoints=websecure`,
       `traefik.http.routers.${containerName}.tls.certresolver=letsencrypt`,
@@ -131,7 +131,7 @@ export class XrayDriver implements ProxyDriver {
       'run', '-d',
       '--name', containerName,
       '--user', 'root',
-      '--network', 'kh-cloud-network',
+      '--network', 'cirrus-network',
       '--restart', 'unless-stopped',
       '-v', `${volumeName}:/etc/xray:ro`,
       ...traefikLabels.flatMap(l => ['--label', l]),

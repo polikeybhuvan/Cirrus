@@ -164,8 +164,8 @@ export default function LandingPage({ onEnterApp }: LandingProps) {
       >
         <div className="max-w-[1100px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 shrink-0">
-            <img src="/logo.png" alt="KH Cloud" className="w-8 h-8 rounded-lg" />
-            <span className="text-[15px] font-bold tracking-tight text-[#f1f3f6]">KH Cloud</span>
+            <img src="/logo.png" alt="Cirrus" className="w-8 h-8 rounded-lg" />
+            <span className="text-[15px] font-bold tracking-tight text-[#f1f3f6]">Cirrus</span>
           </div>
 
           {/* Desktop Nav */}
@@ -189,7 +189,7 @@ export default function LandingPage({ onEnterApp }: LandingProps) {
               Security
             </a>
             <a
-              href="https://github.com/SoleSet/KH-cloud"
+              href="https://github.com/polikeybhuvan/Cirrus"
               target="_blank"
               rel="noopener noreferrer"
               className="px-3 py-1.5 rounded-md text-[13px] font-medium text-[#9ba3af] hover:text-[#f1f3f6] hover:bg-white/[0.06] transition-colors"
@@ -248,7 +248,7 @@ export default function LandingPage({ onEnterApp }: LandingProps) {
               Security
             </a>
             <a
-              href="https://github.com/SoleSet/KH-cloud"
+              href="https://github.com/polikeybhuvan/Cirrus"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
@@ -511,7 +511,7 @@ export default function LandingPage({ onEnterApp }: LandingProps) {
                 Open Control Plane <ArrowRight size={13} />
               </button>
               <a
-                href="https://github.com/SoleSet/KH-cloud"
+                href="https://github.com/polikeybhuvan/Cirrus"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-200 text-xs font-medium transition-all"
@@ -530,11 +530,11 @@ export default function LandingPage({ onEnterApp }: LandingProps) {
             <div className="w-6 h-6 rounded-[7px] bg-gradient-to-br from-[#7c3aed] to-[#6d28d9] flex items-center justify-center">
               <span className="text-[9px] font-extrabold text-white">KH</span>
             </div>
-            <span className="text-[13px] text-[#6b7280]">© 2026 KH Cloud by SoleSet. All rights reserved.</span>
+            <span className="text-[13px] text-[#6b7280]">© 2026 Cirrus by Polikey Bhuvan. All rights reserved.</span>
           </div>
           <div className="flex flex-wrap justify-center gap-5">
             <a
-              href="https://github.com/SoleSet/KH-cloud"
+              href="https://github.com/polikeybhuvan/Cirrus"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[13px] text-[#6b7280] hover:text-[#9ba3af] transition-colors"
@@ -542,7 +542,7 @@ export default function LandingPage({ onEnterApp }: LandingProps) {
               GitHub
             </a>
             <a
-              href="https://github.com/SoleSet/KH-cloud/blob/main/SECURITY.md"
+              href="https://github.com/polikeybhuvan/Cirrus/blob/main/SECURITY.md"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[13px] text-[#6b7280] hover:text-[#9ba3af] transition-colors"
@@ -550,7 +550,7 @@ export default function LandingPage({ onEnterApp }: LandingProps) {
               Security
             </a>
             <a
-              href="https://github.com/SoleSet/KH-cloud/blob/main/CONTRIBUTING.md"
+              href="https://github.com/polikeybhuvan/Cirrus/blob/main/CONTRIBUTING.md"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[13px] text-[#6b7280] hover:text-[#9ba3af] transition-colors"

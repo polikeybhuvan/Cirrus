@@ -157,7 +157,7 @@ export default function ProjectsTab() {
 
   const [terminalInput, setTerminalInput] = useState('');
   const [terminalHistory, setTerminalHistory] = useState<string[]>([
-    'Welcome to KH Cloud Interactive Terminal.',
+    'Welcome to Cirrus Interactive Terminal.',
     'Commands and input are sent directly into your running container context.',
     'Try typing: ls -la, env, or enter input for your running bot.',
     ''
@@ -707,7 +707,7 @@ export default function ProjectsTab() {
     let token = accessToken;
     if (!token && typeof window !== 'undefined') {
       try {
-        const stored = JSON.parse(localStorage.getItem('kh-cloud-session') || '{}');
+        const stored = JSON.parse(localStorage.getItem('cirrus-session') || '{}');
         token = stored?.state?.accessToken || null;
       } catch {}
     }
@@ -821,7 +821,7 @@ export default function ProjectsTab() {
 
     // 2. /help or help
     if (cmd.toLowerCase() === '/help' || cmd.toLowerCase() === 'help') {
-      append(`[System] ⚡ KH Cloud Console & Shell Commands:
+      append(`[System] ⚡ Cirrus Console & Shell Commands:
   /help       - Show this command reference
   /clear      - Clear the current output view
   /restart    - Restart the live Docker container
@@ -859,7 +859,7 @@ export default function ProjectsTab() {
     // 5. /status
     if (cmd.toLowerCase() === '/status') {
       const cleanSlug = (projectDetails?.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const containerName = `kh-cloud-app-${cleanSlug}-${activeProjectId.substring(0, 8)}`;
+      const containerName = `cirrus-app-${cleanSlug}-${activeProjectId.substring(0, 8)}`;
       append(`[System] 📊 Container Status:
   Project: ${projectDetails?.name || activeProjectId}
   Status: ${projectDetails?.status || 'UNKNOWN'}
@@ -2663,7 +2663,7 @@ export default function ProjectsTab() {
                             </div>
                             <h4 className="text-xs font-bold text-white mb-1.5">Connect GitHub Account or Organization</h4>
                             <p className="text-[10px] text-zinc-500 max-w-sm mb-4 leading-relaxed">
-                              Link the KH Cloud GitHub App to authorize repositories from your personal profile or organizations for automatic deployments.
+                              Link the Cirrus GitHub App to authorize repositories from your personal profile or organizations for automatic deployments.
                             </p>
                             <button
                               type="button"
@@ -2908,7 +2908,7 @@ export default function ProjectsTab() {
                               <div className="h-40 flex flex-col items-center justify-center text-zinc-500 text-xs text-center border border-white/5 rounded-xl bg-white/[0.01] p-6">
                                 <p className="font-semibold text-zinc-400">No repositories found</p>
                                 <p className="text-[10px] text-zinc-600 mt-1 max-w-[280px] leading-relaxed">
-                                  Grant KH Cloud access to repositories on GitHub, or switch to another organization.
+                                  Grant Cirrus access to repositories on GitHub, or switch to another organization.
                                 </p>
                                 <div className="flex gap-3 mt-3">
                                   <button

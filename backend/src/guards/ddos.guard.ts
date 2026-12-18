@@ -173,7 +173,7 @@ export class DDoSGuard implements CanActivate {
               },
             ],
             timestamp: new Date().toISOString(),
-            footer: { text: '🛡️ KH Cloud DDoS Protection System' },
+            footer: { text: '🛡️ Cirrus DDoS Protection System' },
           },
         ],
       });

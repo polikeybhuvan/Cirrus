@@ -32,7 +32,7 @@ export default function Home() {
   const [loadingSession, setLoadingSession] = useState(true);
   const [isInstallingGithub, setIsInstallingGithub] = useState(false);
   const [githubInstallStatus, setGithubInstallStatus] = useState<'linking' | 'success' | 'error'>('linking');
-  const [githubInstallMessage, setGithubInstallMessage] = useState('Linking your GitHub App installation with KH Cloud...');
+  const [githubInstallMessage, setGithubInstallMessage] = useState('Linking your GitHub App installation with Cirrus...');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -63,7 +63,7 @@ export default function Home() {
     const params = new URLSearchParams(window.location.search);
     const logoutParam = params.get('logout');
     if (logoutParam === 'true') {
-      localStorage.removeItem('kh-cloud-session');
+      localStorage.removeItem('cirrus-session');
       useAppStore.getState().logout();
       window.history.replaceState({}, '', window.location.pathname);
     }
@@ -86,7 +86,7 @@ export default function Home() {
         } catch {
           // Cross-origin opener access can throw — storage event below is the backup.
         }
-        // Broadcast to any open KH Cloud tab (works even when postMessage/close fail)
+        // Broadcast to any open Cirrus tab (works even when postMessage/close fail)
         try {
           localStorage.setItem(
             'github_app_installed_event',
@@ -338,7 +338,7 @@ export default function Home() {
           <button
             onClick={() => {
               localStorage.setItem('logout_initiated', 'true');
-              localStorage.removeItem('kh-cloud-session');
+              localStorage.removeItem('cirrus-session');
               useAppStore.getState().logout();
               if (typeof window !== 'undefined' && !window.location.hostname.includes('localhost')) {
                 window.location.href = `${getDomainUrl('auth')}?logout=true`;

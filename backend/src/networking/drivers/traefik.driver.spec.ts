@@ -13,15 +13,15 @@ describe('TraefikDriver', () => {
   });
 
   it('should generate identical Traefik labels as legacy ProjectsService', () => {
-    const containerName = 'kh-cloud-app-test-uuid';
-    const hostnames = ['test.khcloud.app', 'custom.com'];
+    const containerName = 'cirrus-app-test-uuid';
+    const hostnames = ['test.cirrus.app', 'custom.com'];
     const port = 3000;
 
     const labels = driver.getApplicationLabels(containerName, hostnames, port, true) as string[];
 
     // Exact assertions mapped to previous manual logic
     expect(labels).toContain('traefik.enable=true');
-    expect(labels).toContain('traefik.docker.network=kh-cloud-network');
+    expect(labels).toContain('traefik.docker.network=cirrus-network');
     
     // Middlewares spoof logic
     const middlewareName = `${containerName}-spoof`;
@@ -29,7 +29,7 @@ describe('TraefikDriver', () => {
     expect(labels).toContain(`traefik.http.routers.${containerName}.middlewares=${middlewareName}`);
 
     // Router rules
-    const expectedRule = 'Host("test.khcloud.app") || Host("custom.com")';
+    const expectedRule = 'Host("test.cirrus.app") || Host("custom.com")';
     expect(labels).toContain(`traefik.http.routers.${containerName}.rule=${expectedRule}`);
     
     // TLS & Entrypoints

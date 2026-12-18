@@ -1,14 +1,14 @@
 <div align="center">
 
-# ⚡ KH Cloud
+# ⚡ Cirrus
 
 **Enterprise-Grade, Open-Source Self-Hosted Cloud Platform**  
 *A complete self-hosted alternative to Vercel, Supabase, Railway, and Netlify.*
 
-[![CI & Build Verification](https://github.com/SoleSet/KH-cloud/actions/workflows/ci.yml/badge.svg)](https://github.com/SoleSet/KH-cloud/actions/workflows/ci.yml)
-[![Docker GHCR Backend](https://img.shields.io/badge/GHCR-Backend_Image-blue?logo=docker&logoColor=white)](https://github.com/SoleSet/KH-cloud/pkgs/container/kh-cloud-backend)
-[![Docker GHCR Frontend](https://img.shields.io/badge/GHCR-Frontend_Image-blue?logo=docker&logoColor=white)](https://github.com/SoleSet/KH-cloud/pkgs/container/kh-cloud-frontend)
-[![Latest Release](https://img.shields.io/github/v/release/SoleSet/KH-cloud?color=emerald&logo=github)](https://github.com/SoleSet/KH-cloud/releases/latest)
+[![CI & Build Verification](https://github.com/polikeybhuvan/Cirrus/actions/workflows/ci.yml/badge.svg)](https://github.com/polikeybhuvan/Cirrus/actions/workflows/ci.yml)
+[![Docker GHCR Backend](https://img.shields.io/badge/GHCR-Backend_Image-blue?logo=docker&logoColor=white)](https://github.com/polikeybhuvan/Cirrus/pkgs/container/cirrus-backend)
+[![Docker GHCR Frontend](https://img.shields.io/badge/GHCR-Frontend_Image-blue?logo=docker&logoColor=white)](https://github.com/polikeybhuvan/Cirrus/pkgs/container/cirrus-frontend)
+[![Latest Release](https://img.shields.io/github/v/release/polikeybhuvan/Cirrus?color=emerald&logo=github)](https://github.com/polikeybhuvan/Cirrus/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen?logo=node.js)](https://nodejs.org)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.5-black?logo=next.js)](https://nextjs.org)
@@ -29,7 +29,7 @@
 
 ## 📌 Overview
 
-**KH Cloud** is a modern, full-stack cloud platform designed for developers, teams, and organizations who want the developer experience of **Vercel**, the database & storage capabilities of **Supabase**, and the infrastructure flexibility of **Railway**—hosted entirely on their own infrastructure with **zero vendor lock-in**.
+**Cirrus** is a modern, full-stack cloud platform designed for developers, teams, and organizations who want the developer experience of **Vercel**, the database & storage capabilities of **Supabase**, and the infrastructure flexibility of **Railway**—hosted entirely on their own infrastructure with **zero vendor lock-in**.
 
 Deploy full-stack applications with automatic GitOps CI/CD, managed databases (PostgreSQL, MySQL, Redis, MongoDB), S3-compatible object storage, sandboxed V8 edge functions, built-in transactional email, a tenant-isolated NVIDIA NIM AI Deploy Assistant, and multi-tier DDoS protection under your own custom domains with zero vendor lock-in.
 
@@ -37,17 +37,17 @@ Deploy full-stack applications with automatic GitOps CI/CD, managed databases (P
 
 ## ⚡ Quickstart: 1-Command Installation
 
-Deploy a complete, production-ready KH Cloud cluster on any Ubuntu/Debian VPS in under 3 minutes:
+Deploy a complete, production-ready Cirrus cluster on any Ubuntu/Debian VPS in under 3 minutes:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SoleSet/KH-cloud/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/polikeybhuvan/Cirrus/main/install.sh | bash
 ```
 
 > **What the installer automates:**
 > 1. Detects OS and installs Docker Engine & Docker Compose (if missing).
 > 2. Prompts for your root domain (`yourdomain.com`) and Let's Encrypt email.
 > 3. Generates cryptographically secure API keys and database credentials.
-> 4. Sets up persistent storage directories and permissions under `/var/lib/kh-cloud/`.
+> 4. Sets up persistent storage directories and permissions under `/var/lib/cirrus/`.
 > 5. Pulls pre-built multi-arch images from GitHub Container Registry (`ghcr.io`).
 > 6. Configures Traefik v3 edge routing with automated TLS/SSL certificate issuance.
 
@@ -58,10 +58,10 @@ curl -fsSL https://raw.githubusercontent.com/SoleSet/KH-cloud/main/install.sh | 
 To update an existing installation to the latest release with **zero downtime and zero data loss**:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SoleSet/KH-cloud/main/update.sh | bash
+curl -fsSL https://raw.githubusercontent.com/polikeybhuvan/Cirrus/main/update.sh | bash
 ```
 
-*All persistent volumes (`/var/lib/kh-cloud/`), databases, storage files, and `.env` configuration remain completely intact across updates.*
+*All persistent volumes (`/var/lib/cirrus/`), databases, storage files, and `.env` configuration remain completely intact across updates.*
 
 ---
 
@@ -141,7 +141,7 @@ flowchart TD
 - **Automated Remote Sync**: Daily or on-demand push to a **Private GitHub Backup Repository** (via GitHub Releases API) or **Remote S3 / Cloudflare R2 / AWS S3**.
 - **1-Command VPS Restore**: Restore your entire cloud onto a brand-new VPS with zero data loss in under 3 minutes:
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/SoleSet/KH-cloud/main/restore.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/polikeybhuvan/Cirrus/main/restore.sh | bash
   ```
 
 ### 8. ✉️ Built-In Transactional Mail Delivery System (Resend/SendGrid Alternative)
@@ -179,12 +179,12 @@ flowchart TD
 
 ## 🚑 Disaster Recovery & Migration Guide
 
-If your VPS ever crashes, is destroyed, or you wish to migrate to a new hosting provider, KH Cloud makes restoration effortless.
+If your VPS ever crashes, is destroyed, or you wish to migrate to a new hosting provider, Cirrus makes restoration effortless.
 
 ### Option 1: 1-Command Restore on a Fresh VPS
 On your replacement Ubuntu/Debian server:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SoleSet/KH-cloud/main/restore.sh | bash
+curl -fsSL https://raw.githubusercontent.com/polikeybhuvan/Cirrus/main/restore.sh | bash
 ```
 The wizard will:
 1. Automatically install Docker & Compose.
@@ -209,11 +209,11 @@ To create an encrypted snapshot from the command line on your active server:
 | `ACME_EMAIL` | Email address registered with Let's Encrypt | `admin@yourdomain.com` |
 | `ADMIN_API_KEY` | Secret bearer token for admin API endpoints | *(Generate strong random string)* |
 | `BACKUP_ENCRYPTION_KEY` | Master AES-256 key for encrypting backup snapshots | *(Generate strong 32-byte string)* |
-| `BACKUP_GITHUB_REPO` | Optional: Private GitHub backup target repo | `your-username/my-khcloud-backups` |
+| `BACKUP_GITHUB_REPO` | Optional: Private GitHub backup target repo | `your-username/my-cirrus-backups` |
 | `BACKUP_GITHUB_TOKEN` | Optional: GitHub Personal Access Token (PAT) | `ghp_...` |
 | `BACKUP_S3_ENDPOINT` | Optional: Cloudflare R2 or AWS S3 endpoint URL | `https://<id>.r2.cloudflarestorage.com` |
-| `BACKUP_S3_BUCKET` | Optional: Remote S3 backup bucket name | `my-khcloud-backups` |
-| `MINIO_ROOT_USER` | S3 storage administrator username | `khcloudroot` |
+| `BACKUP_S3_BUCKET` | Optional: Remote S3 backup bucket name | `my-cirrus-backups` |
+| `MINIO_ROOT_USER` | S3 storage administrator username | `cirrusroot` |
 | `MINIO_ROOT_PASSWORD` | S3 storage administrator password | *(Generate strong random string)* |
 | `GOOGLE_CLIENT_ID` | Google OAuth Client ID for dashboard authentication | `*.apps.googleusercontent.com` |
 | `GOOGLE_CLIENT_SECRET`| Google OAuth Client Secret | `GOCSPX-...` |
@@ -224,7 +224,7 @@ To create an encrypted snapshot from the command line on your active server:
 | `DDOS_API_LIMIT` | API requests per minute before rate-limiting | `60` |
 | `DDOS_BAN_THRESHOLD` | Violations before IP auto-ban is enforced | `5` |
 | `DDOS_BAN_TTL_SECONDS` | Duration in seconds for temporary IP bans | `3600` |
-| `MONGO_USER` | MongoDB root username | `khclouduser` |
+| `MONGO_USER` | MongoDB root username | `cirrususer` |
 | `MONGO_PASSWORD` | MongoDB root password | *(Generate strong random string)* |
 | `NVIDIA_NIM_API_KEY` | NVIDIA NIM API key for AI Deploy Assistant | `nvapi-...` |
 | `NVIDIA_NIM_BASE_URL` | NVIDIA NIM OpenAI-compatible base URL | `https://integrate.api.nvidia.com/v1` |
@@ -255,4 +255,4 @@ Once deployed with your `BASE_DOMAIN`, the following endpoints are automatically
 - **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md) and our [Pull Request](.github/PULL_REQUEST_TEMPLATE.md) / [Issue](.github/ISSUE_TEMPLATE/config.yml) templates.
 - **Security Policy**: Report vulnerabilities privately via [SECURITY.md](SECURITY.md).
 - **Accessibility**: See [ACCESSIBILITY.md](ACCESSIBILITY.md).
-- **Repository**: [https://github.com/SoleSet/KH-cloud](https://github.com/SoleSet/KH-cloud)
+- **Repository**: [https://github.com/polikeybhuvan/Cirrus](https://github.com/polikeybhuvan/Cirrus)

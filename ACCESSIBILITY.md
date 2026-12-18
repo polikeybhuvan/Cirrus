@@ -2,11 +2,11 @@
 
 ## Commitment
 
-**KH-Cloud** is committed to providing an accessible cloud control panel for all users, including people relying on keyboard navigation and assistive technologies.
+**Cirrus** is committed to providing an accessible cloud control panel for all users, including people relying on keyboard navigation and assistive technologies.
 
 ## Supported Environments
 
-The KH-Cloud dashboard is tested on modern versions of Chrome, Safari, Firefox, and Edge across desktop viewports.
+The Cirrus dashboard is tested on modern versions of Chrome, Safari, Firefox, and Edge across desktop viewports.
 
 ## Known Limitations & Feedback
 

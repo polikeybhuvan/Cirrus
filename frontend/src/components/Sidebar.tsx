@@ -101,7 +101,7 @@ export default function Sidebar() {
           <div style={{ fontSize: '10px', fontWeight: 500, color: '#4b5563', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' }}>
             CLI
           </div>
-          <div style={{ fontSize: '12px', fontWeight: 500, color: '#9ba3af' }}>KH Cloud CLI</div>
+          <div style={{ fontSize: '12px', fontWeight: 500, color: '#9ba3af' }}>Cirrus CLI</div>
           <div style={{ fontSize: '11px', color: '#4b5563', marginTop: '2px' }}>v1.0.4</div>
         </div>
       </div>

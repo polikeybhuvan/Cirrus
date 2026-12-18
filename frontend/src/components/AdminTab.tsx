@@ -507,8 +507,8 @@ export default function AdminTab() {
                         </div>
                         
                         <div style={{ fontFamily: 'monospace', fontSize: '10px' }}>
-                          <a href={`https://${p.slug}.khcloud.app`} target="_blank" rel="noreferrer" style={{ color: '#c4b5fd', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }} className="hover:underline">
-                            {p.slug}.khcloud.app <ExternalLink size={9} />
+                          <a href={`https://${p.slug}.cirrus.app`} target="_blank" rel="noreferrer" style={{ color: '#c4b5fd', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }} className="hover:underline">
+                            {p.slug}.cirrus.app <ExternalLink size={9} />
                           </a>
                         </div>
                         

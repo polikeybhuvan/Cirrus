@@ -33,7 +33,7 @@ export class MailService implements OnModuleInit {
           "id" TEXT PRIMARY KEY,
           "teamId" TEXT NOT NULL,
           "domain" TEXT NOT NULL,
-          "dkimSelector" TEXT NOT NULL DEFAULT 'khcloud',
+          "dkimSelector" TEXT NOT NULL DEFAULT 'cirrus',
           "dkimPrivateKey" TEXT NOT NULL,
           "dkimPublicKey" TEXT NOT NULL,
           "spfRecord" TEXT NOT NULL,
@@ -125,7 +125,7 @@ export class MailService implements OnModuleInit {
       .replace(/-----END PUBLIC KEY-----/, '')
       .replace(/\s+/g, '');
 
-    const selector = 'khcloud';
+    const selector = 'cirrus';
     const dkimPublicKey = `v=DKIM1; k=rsa; p=${dkimPubClean}`;
     const spfRecord = `v=spf1 ip4:${this.serverIp} include:mail.${this.baseDomain} ~all`;
     const dmarcRecord = `v=DMARC1; p=none; sp=none; aspf=r;`;
@@ -387,8 +387,8 @@ export class MailService implements OnModuleInit {
       };
     } else if (isLocalhost) {
       transportOptions.auth = {
-        user: 'khcloud',
-        pass: process.env.ADMIN_PASSWORD || 'khcloudpassword',
+        user: 'cirrus',
+        pass: process.env.ADMIN_PASSWORD || 'cirruspassword',
       };
     }
 
@@ -402,7 +402,7 @@ export class MailService implements OnModuleInit {
       html: html || undefined,
       replyTo,
       headers: {
-        'X-Mailer': 'KH-Cloud-Mail/1.0',
+        'X-Mailer': 'Cirrus-Mail/1.0',
         'Message-ID': msgId,
         ...headers,
       },

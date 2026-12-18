@@ -32,7 +32,7 @@ export class StoragePublicController {
   root(@Req() req: express.Request) {
     const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
     return {
-      service: 'KH Cloud S3-Compatible Object Storage',
+      service: 'Cirrus S3-Compatible Object Storage',
       status: 'online',
       host: req.headers.host || `storage.${baseDomain}`,
       docs: `https://cloud.${baseDomain}`,

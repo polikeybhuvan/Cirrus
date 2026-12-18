@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
 # ==============================================================================
-#  🚑 KH Cloud — 1-Command Disaster Recovery & Restore Wizard
-#  Restores an entire KH Cloud server from an encrypted GitHub / S3 / Local backup
+#  🚑 Cirrus — 1-Command Disaster Recovery & Restore Wizard
+#  Restores an entire Cirrus server from an encrypted GitHub / S3 / Local backup
 # ==============================================================================
 
 set -eo pipefail
@@ -15,8 +15,8 @@ RED='\033[0;31m'
 DIM='\033[2m'
 NC='\033[0m' # No Color
 
-INSTALL_DIR="${KH_CLOUD_DIR:-/opt/kh-cloud}"
-REPO_URL="https://github.com/SoleSet/KH-cloud.git"
+INSTALL_DIR="${CIRRUS_DIR:-/opt/cirrus}"
+REPO_URL="https://github.com/polikeybhuvan/Cirrus.git"
 
 print_banner() {
   echo -e "${CYAN}"
@@ -79,7 +79,7 @@ echo "   4) 🌐 Direct Download URL"
 echo ""
 
 read -r -p "Enter selection [1-4]: " BACKUP_SOURCE_CHOICE
-TEMP_RESTORE_DIR="/tmp/kh-cloud-restore-$(date +%s)"
+TEMP_RESTORE_DIR="/tmp/cirrus-restore-$(date +%s)"
 $SUDO_CMD mkdir -p "$TEMP_RESTORE_DIR"
 DOWNLOADED_ARCHIVE="${TEMP_RESTORE_DIR}/backup.enc.tar.gz"
 
@@ -110,7 +110,7 @@ case "$BACKUP_SOURCE_CHOICE" in
     read -r -p "   S3 Bucket Name: " S3_BUCKET
     read -r -p "   S3 Access Key: " S3_KEY
     read -r -p "   S3 Secret Key: " S3_SECRET
-    read -r -p "   Snapshot File Key [latest or backups/kh-cloud-backup-*.enc.tar.gz]: " S3_KEY_PATH
+    read -r -p "   Snapshot File Key [latest or backups/cirrus-backup-*.enc.tar.gz]: " S3_KEY_PATH
 
     if command -v aws &>/dev/null; then
       AWS_ACCESS_KEY_ID="$S3_KEY" AWS_SECRET_ACCESS_KEY="$S3_SECRET" \
@@ -166,7 +166,7 @@ fi
 
 echo -e "    ${GREEN}✓ Decryption and archive decompression successful!${NC}"
 
-# Step 4: Clone / Update KH Cloud Source Code
+# Step 4: Clone / Update Cirrus Source Code
 echo -e "${CYAN}==> [4/6] Setting Up Project Workspace at ${INSTALL_DIR}...${NC}"
 $SUDO_CMD mkdir -p "$INSTALL_DIR"
 if [ -d "$INSTALL_DIR/.git" ]; then
@@ -180,33 +180,33 @@ fi
 
 # Step 5: Restore Volumes and Database Data
 echo -e "${CYAN}==> [5/6] Restoring Persistent Volumes, Databases & SSL Certificates...${NC}"
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/traefik-acme
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/redis
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/minio
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/db
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/storage-mock
-$SUDO_CMD mkdir -p /var/log/kh-cloud
+$SUDO_CMD mkdir -p /var/lib/cirrus/traefik-acme
+$SUDO_CMD mkdir -p /var/lib/cirrus/redis
+$SUDO_CMD mkdir -p /var/lib/cirrus/minio
+$SUDO_CMD mkdir -p /var/lib/cirrus/db
+$SUDO_CMD mkdir -p /var/lib/cirrus/storage-mock
+$SUDO_CMD mkdir -p /var/log/cirrus
 
 # Restore Database
 if [ -d "${UNPACKED_DIR}/db" ]; then
-  $SUDO_CMD cp -r "${UNPACKED_DIR}/db/"* /var/lib/kh-cloud/db/ 2>/dev/null || true
+  $SUDO_CMD cp -r "${UNPACKED_DIR}/db/"* /var/lib/cirrus/db/ 2>/dev/null || true
   echo -e "    ${GREEN}✓ System SQLite Database restored.${NC}"
 fi
 
 # Restore MinIO Object Storage
 if [ -d "${UNPACKED_DIR}/minio" ]; then
-  $SUDO_CMD cp -r "${UNPACKED_DIR}/minio/"* /var/lib/kh-cloud/minio/ 2>/dev/null || true
+  $SUDO_CMD cp -r "${UNPACKED_DIR}/minio/"* /var/lib/cirrus/minio/ 2>/dev/null || true
   echo -e "    ${GREEN}✓ MinIO Object Storage files restored.${NC}"
 fi
 
 # Restore ACME SSL Certs
 if [ -f "${UNPACKED_DIR}/traefik-acme/acme.json" ]; then
-  $SUDO_CMD cp "${UNPACKED_DIR}/traefik-acme/acme.json" /var/lib/kh-cloud/traefik-acme/acme.json
-  $SUDO_CMD chmod 600 /var/lib/kh-cloud/traefik-acme/acme.json
+  $SUDO_CMD cp "${UNPACKED_DIR}/traefik-acme/acme.json" /var/lib/cirrus/traefik-acme/acme.json
+  $SUDO_CMD chmod 600 /var/lib/cirrus/traefik-acme/acme.json
   echo -e "    ${GREEN}✓ Let's Encrypt TLS/SSL certificates restored.${NC}"
 else
-  $SUDO_CMD touch /var/lib/kh-cloud/traefik-acme/acme.json
-  $SUDO_CMD chmod 600 /var/lib/kh-cloud/traefik-acme/acme.json
+  $SUDO_CMD touch /var/lib/cirrus/traefik-acme/acme.json
+  $SUDO_CMD chmod 600 /var/lib/cirrus/traefik-acme/acme.json
 fi
 
 # Restore .env
@@ -216,16 +216,16 @@ if [ -f "${UNPACKED_DIR}/.env" ]; then
   echo -e "    ${GREEN}✓ Platform environment secrets restored.${NC}"
 fi
 
-$SUDO_CMD chmod -R 777 /var/lib/kh-cloud/
-if [ -f /var/lib/kh-cloud/traefik-acme/acme.json ]; then
-  $SUDO_CMD chmod 600 /var/lib/kh-cloud/traefik-acme/acme.json
+$SUDO_CMD chmod -R 777 /var/lib/cirrus/
+if [ -f /var/lib/cirrus/traefik-acme/acme.json ]; then
+  $SUDO_CMD chmod 600 /var/lib/cirrus/traefik-acme/acme.json
 fi
 
 # Clean up temp restore files
 $SUDO_CMD rm -rf "$TEMP_RESTORE_DIR"
 
 # Step 6: Launch Docker Cluster
-echo -e "${CYAN}==> [6/6] Launching Restored KH Cloud Cluster...${NC}"
+echo -e "${CYAN}==> [6/6] Launching Restored Cirrus Cluster...${NC}"
 export DOCKER_BUILDKIT=1
 export COMPOSE_DOCKER_CLI_BUILD=1
 

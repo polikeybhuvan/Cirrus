@@ -3,7 +3,7 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "KH Cloud — Cloud Control Plane",
+  title: "Cirrus — Cloud Control Plane",
   description:
     "A premium cloud control plane for deploying apps, databases, object storage, and edge functions.",
 };

@@ -1,4 +1,4 @@
-// Promoting a user to ADMIN in KH Cloud database
+// Promoting a user to ADMIN in Cirrus database
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 

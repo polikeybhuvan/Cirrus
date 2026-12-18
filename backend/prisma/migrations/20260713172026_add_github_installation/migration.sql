@@ -11,7 +11,7 @@ CREATE TABLE "EdgeFunction" (
 // Available globals: fetch, console, env, storage
 
 export default async function handler(req) {
-  return { status: 200, body: { message: ''Hello from KH Cloud Edge!'' } };
+  return { status: 200, body: { message: ''Hello from Cirrus Edge!'' } };
 }',
     "envVars" TEXT NOT NULL DEFAULT '{}',
     "lastInvokedAt" DATETIME,

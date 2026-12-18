@@ -166,7 +166,7 @@ describe('AiService & AiController (NVIDIA NIM + Tenant Isolation) Suite', () =>
       'user-1',
       'team-1',
       'create_and_deploy_project',
-      { name: 'MySite', githubRepo: 'SoleSet/KH-cloud' },
+      { name: 'MySite', githubRepo: 'polikeybhuvan/Cirrus' },
       actions,
     );
     expect(planLimits.enforceProjectLimit).toHaveBeenCalledWith('team-1');
@@ -206,7 +206,7 @@ describe('AiService & AiController (NVIDIA NIM + Tenant Isolation) Suite', () =>
     });
 
     const analysis = await service.analyzeRepoForDeploy('user-1', 'team-1', {
-      repo: 'SoleSet/KH-cloud',
+      repo: 'polikeybhuvan/Cirrus',
       branch: 'main',
     });
 

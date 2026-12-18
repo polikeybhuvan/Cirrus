@@ -42,8 +42,8 @@ export class SmtpServerService implements OnModuleInit, OnModuleDestroy {
 
           // Check master admin or internal loopback dispatcher
           if (
-            (auth.username === 'khcloud' && auth.password === (process.env.ADMIN_PASSWORD || 'khcloudpassword')) ||
-            (auth.username === 'admin' && auth.password === (process.env.ADMIN_PASSWORD || 'khcloudpassword'))
+            (auth.username === 'cirrus' && auth.password === (process.env.ADMIN_PASSWORD || 'cirruspassword')) ||
+            (auth.username === 'admin' && auth.password === (process.env.ADMIN_PASSWORD || 'cirruspassword'))
           ) {
             return callback(null, { user: 'admin' });
           }
@@ -112,7 +112,7 @@ export class SmtpServerService implements OnModuleInit, OnModuleDestroy {
             const msgIdMatch = rawMessage.match(/^Message-ID:\s*(.*)$/im);
             const messageId = msgIdMatch
               ? msgIdMatch[1].trim()
-              : `<${Date.now()}.${Math.random().toString(36).substring(2)}@khcloud.mail>`;
+              : `<${Date.now()}.${Math.random().toString(36).substring(2)}@cirrus.mail>`;
 
             if (teamId) {
               await self.prisma.mailLog.create({

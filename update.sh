@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # ==============================================================================
-#  ⚡ KH Cloud — 1-Command Update & Upgrade Script
+#  ⚡ Cirrus — 1-Command Update & Upgrade Script
 #  Pulls latest release, rebuilds containers, runs DB migrations, and preserves .env
 # ==============================================================================
 
@@ -15,14 +15,14 @@ RED='\033[0;31m'
 NC='\033[0m' # No Color
 
 # Determine installation directory
-INSTALL_DIR="${KH_CLOUD_DIR:-/opt/kh-cloud}"
+INSTALL_DIR="${CIRRUS_DIR:-/opt/cirrus}"
 if [ ! -d "$INSTALL_DIR" ] && [ -f "./docker-compose.prod.yml" ]; then
   INSTALL_DIR="$(pwd)"
 fi
 
 if [ ! -d "$INSTALL_DIR" ]; then
-  echo -e "${RED}Error: KH Cloud directory not found at ${INSTALL_DIR}.${NC}"
-  echo "Please specify KH_CLOUD_DIR=/path/to/kh-cloud or run from your project directory."
+  echo -e "${RED}Error: Cirrus directory not found at ${INSTALL_DIR}.${NC}"
+  echo "Please specify CIRRUS_DIR=/path/to/cirrus or run from your project directory."
   exit 1
 fi
 
@@ -34,7 +34,7 @@ echo "██╔═██╗ ██╔══██║    ██║   ██║█
 echo "██║  ██╗██║  ██║██╗ ╚██████╔╝██║     ██████╔╝██║  ██║   ██║   ███████╗"
 echo "╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═════╝ ╚═╝     ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝"
 echo -e "${NC}"
-echo -e "${BOLD}Updating KH Cloud to the latest release...${NC}"
+echo -e "${BOLD}Updating Cirrus to the latest release...${NC}"
 echo "------------------------------------------------------------------"
 
 SUDO_CMD=""
@@ -52,18 +52,18 @@ echo -e "    ${GREEN}✓ Repository updated successfully.${NC}"
 
 # Step 2: Ensure persistent volume directories exist
 echo -e "${CYAN}==> [2/4] Verifying Storage & Volume Permissions...${NC}"
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/traefik-acme
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/redis
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/postgres
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/mysql
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/minio
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/db
-$SUDO_CMD mkdir -p /var/lib/kh-cloud/storage-mock
-$SUDO_CMD mkdir -p /var/log/kh-cloud
-$SUDO_CMD chmod -R 777 /var/lib/kh-cloud/
-$SUDO_CMD chown -R 65532:65532 /var/lib/kh-cloud/minio 2>/dev/null || true
-if [ -f /var/lib/kh-cloud/traefik-acme/acme.json ]; then
-  $SUDO_CMD chmod 600 /var/lib/kh-cloud/traefik-acme/acme.json
+$SUDO_CMD mkdir -p /var/lib/cirrus/traefik-acme
+$SUDO_CMD mkdir -p /var/lib/cirrus/redis
+$SUDO_CMD mkdir -p /var/lib/cirrus/postgres
+$SUDO_CMD mkdir -p /var/lib/cirrus/mysql
+$SUDO_CMD mkdir -p /var/lib/cirrus/minio
+$SUDO_CMD mkdir -p /var/lib/cirrus/db
+$SUDO_CMD mkdir -p /var/lib/cirrus/storage-mock
+$SUDO_CMD mkdir -p /var/log/cirrus
+$SUDO_CMD chmod -R 777 /var/lib/cirrus/
+$SUDO_CMD chown -R 65532:65532 /var/lib/cirrus/minio 2>/dev/null || true
+if [ -f /var/lib/cirrus/traefik-acme/acme.json ]; then
+  $SUDO_CMD chmod 600 /var/lib/cirrus/traefik-acme/acme.json
 fi
 
 # Step 3: Rebuild and restart containers with BuildKit
@@ -94,7 +94,7 @@ DOMAIN="${BASE_DOMAIN:-yourdomain.com}"
 
 echo ""
 echo -e "${GREEN}==================================================================${NC}"
-echo -e "${GREEN} ✨ KH CLOUD SUCCESSFULLY UPDATED TO LATEST VERSION!${NC}"
+echo -e "${GREEN} ✨ CIRRUS SUCCESSFULLY UPDATED TO LATEST VERSION!${NC}"
 echo -e "${GREEN}==================================================================${NC}"
 echo ""
 echo -e "🚀 All services are online and active:"

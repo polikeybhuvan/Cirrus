@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Create a report to help us improve KH-Cloud
+about: Create a report to help us improve Cirrus
 title: "[Bug]: "
 labels: bug
 assignees: ''

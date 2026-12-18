@@ -7,7 +7,7 @@ import * as fs from 'fs';
 export class TraefikLogParserService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TraefikLogParserService.name);
   private tailProcess: ChildProcess | null = null;
-  private readonly logFilePath = '/var/log/kh-cloud/traefik-access.log';
+  private readonly logFilePath = '/var/log/cirrus/traefik-access.log';
 
   // Cache domain -> projectId mapping to avoid hitting DB for every log line
   private domainCache = new Map<string, string>();

@@ -164,7 +164,7 @@ export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <img
             src="/logo.png"
-            alt="KH Cloud"
+            alt="Cirrus"
             style={{
               width: '40px',
               height: '40px',
@@ -177,8 +177,8 @@ export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
           </h1>
           <p style={{ fontSize: '13px', color: '#6b7280' }}>
             {isRegister
-              ? 'Sign up to start deploying with KH Cloud'
-              : 'Sign in to your KH Cloud workspace'}
+              ? 'Sign up to start deploying with Cirrus'
+              : 'Sign in to your Cirrus workspace'}
           </p>
         </div>
 

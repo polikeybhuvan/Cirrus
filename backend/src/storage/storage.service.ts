@@ -97,13 +97,13 @@ export class StorageService {
       process.env.STORAGE_ACCESS_KEY ||
       process.env.MINIO_ACCESS_KEY ||
       process.env.MINIO_ROOT_USER ||
-      'khcloudroot';
+      'cirrusroot';
 
     const secretKey =
       process.env.STORAGE_SECRET_KEY ||
       process.env.MINIO_SECRET_KEY ||
       process.env.MINIO_ROOT_PASSWORD ||
-      'khcloudrootpassword';
+      'cirrusrootpassword';
 
     const region =
       process.env.STORAGE_REGION ||
@@ -156,20 +156,20 @@ export class StorageService {
       process.env.MINIO_ROOT_USER ||
       process.env.MINIO_ACCESS_KEY ||
       process.env.STORAGE_ACCESS_KEY ||
-      'khcloudroot';
+      'cirrusroot';
 
     const rootPassword =
       process.env.MINIO_ROOT_PASSWORD ||
       process.env.MINIO_SECRET_KEY ||
       process.env.STORAGE_SECRET_KEY ||
-      'khcloudrootpassword';
+      'cirrusrootpassword';
 
     const minioHost = process.env.NODE_ENV === 'production' ? 'http://minio:9000' : 'http://localhost:9000';
     return { rootUser, rootPassword, minioHost };
   }
 
   /**
-   * Executes a MinIO `mc` shell snippet via local `mc`, the `kh-cloud-minio` container, or host `mc`.
+   * Executes a MinIO `mc` shell snippet via local `mc`, the `cirrus-minio` container, or host `mc`.
    */
   private async runMinioMcScript(
     buildScript: (mcHost: string, rootUser: string, rootPassword: string) => string,
@@ -186,10 +186,10 @@ export class StorageService {
       return { ok: true, via: 'local mc' };
     }
 
-    const hasContainerMc = await execAsync('docker exec kh-cloud-minio which mc').catch(() => null);
+    const hasContainerMc = await execAsync('docker exec cirrus-minio which mc').catch(() => null);
     if (hasContainerMc && hasContainerMc.stdout?.trim()) {
       const script = buildScript('http://localhost:9000', rootUser, rootPassword);
-      await execAsync(`docker exec kh-cloud-minio sh -c "${script}"`, { timeout: 15000 });
+      await execAsync(`docker exec cirrus-minio sh -c "${script}"`, { timeout: 15000 });
       return { ok: true, via: 'container mc' };
     }
 

@@ -24,7 +24,7 @@ export default function CustomNotFound() {
             Deployment or Page Not Found
           </h1>
           <p className="text-xs text-zinc-400 leading-relaxed">
-            The subdomain or route you requested does not exist, has been deleted, or is not currently running on KH-Cloud.
+            The subdomain or route you requested does not exist, has been deleted, or is not currently running on Cirrus.
           </p>
         </div>
 
@@ -39,7 +39,7 @@ export default function CustomNotFound() {
             href={getDomainUrl('cloud')}
             className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold flex items-center justify-center transition-all"
           >
-            Go to KH-Cloud Dashboard
+            Go to Cirrus Dashboard
           </Link>
         </div>
       </div>

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # ==============================================================================
-#  🛡️ KH Cloud — Automated Encrypted Backup Tool (CLI & Cron)
+#  🛡️ Cirrus — Automated Encrypted Backup Tool (CLI & Cron)
 #  Creates AES-256-GCM encrypted snapshot bundles of DB, S3 Storage, SSL, and .env
 #  Supports local archive, Private GitHub Repository, and S3 / Cloudflare R2
 # ==============================================================================
@@ -16,7 +16,7 @@ RED='\033[0;31m'
 DIM='\033[2m'
 NC='\033[0m' # No Color
 
-INSTALL_DIR="${KH_CLOUD_DIR:-/opt/kh-cloud}"
+INSTALL_DIR="${CIRRUS_DIR:-/opt/cirrus}"
 if [ ! -d "$INSTALL_DIR" ] && [ -f "./docker-compose.prod.yml" ]; then
   INSTALL_DIR="$(pwd)"
 fi
@@ -36,7 +36,7 @@ if [ "$EUID" -ne 0 ]; then
 fi
 
 TIMESTAMP=$(date -u +"%Y-%m-%d_%H-%M-%S")
-BACKUP_NAME="kh-cloud-backup-${TIMESTAMP}"
+BACKUP_NAME="cirrus-backup-${TIMESTAMP}"
 TEMP_BACKUP_DIR="/tmp/${BACKUP_NAME}"
 OUTPUT_DIR="${INSTALL_DIR}/backups"
 
@@ -54,26 +54,26 @@ fi
 # Step 1: Copy System Database (SQLite / Prisma) safely
 echo -e "${CYAN}==> [2/4] Capturing System Database & Persistent Volumes...${NC}"
 $SUDO_CMD mkdir -p "${TEMP_BACKUP_DIR}/db"
-if [ -f "/var/lib/kh-cloud/db/dev.db" ]; then
+if [ -f "/var/lib/cirrus/db/dev.db" ]; then
   # Use sqlite3 vacuum into if available, or direct copy
   if command -v sqlite3 &>/dev/null; then
-    $SUDO_CMD sqlite3 /var/lib/kh-cloud/db/dev.db "VACUUM INTO '${TEMP_BACKUP_DIR}/db/dev.db'" || \
-    $SUDO_CMD cp /var/lib/kh-cloud/db/dev.db "${TEMP_BACKUP_DIR}/db/dev.db"
+    $SUDO_CMD sqlite3 /var/lib/cirrus/db/dev.db "VACUUM INTO '${TEMP_BACKUP_DIR}/db/dev.db'" || \
+    $SUDO_CMD cp /var/lib/cirrus/db/dev.db "${TEMP_BACKUP_DIR}/db/dev.db"
   else
-    $SUDO_CMD cp /var/lib/kh-cloud/db/dev.db* "${TEMP_BACKUP_DIR}/db/" 2>/dev/null || true
+    $SUDO_CMD cp /var/lib/cirrus/db/dev.db* "${TEMP_BACKUP_DIR}/db/" 2>/dev/null || true
   fi
 fi
 
 # Step 2: Capture MinIO Object Storage files
 $SUDO_CMD mkdir -p "${TEMP_BACKUP_DIR}/minio"
-if [ -d "/var/lib/kh-cloud/minio" ]; then
-  $SUDO_CMD cp -r /var/lib/kh-cloud/minio/* "${TEMP_BACKUP_DIR}/minio/" 2>/dev/null || true
+if [ -d "/var/lib/cirrus/minio" ]; then
+  $SUDO_CMD cp -r /var/lib/cirrus/minio/* "${TEMP_BACKUP_DIR}/minio/" 2>/dev/null || true
 fi
 
 # Step 3: Capture Let's Encrypt SSL Certificates (acme.json)
 $SUDO_CMD mkdir -p "${TEMP_BACKUP_DIR}/traefik-acme"
-if [ -f "/var/lib/kh-cloud/traefik-acme/acme.json" ]; then
-  $SUDO_CMD cp /var/lib/kh-cloud/traefik-acme/acme.json "${TEMP_BACKUP_DIR}/traefik-acme/acme.json"
+if [ -f "/var/lib/cirrus/traefik-acme/acme.json" ]; then
+  $SUDO_CMD cp /var/lib/cirrus/traefik-acme/acme.json "${TEMP_BACKUP_DIR}/traefik-acme/acme.json"
 fi
 
 # Step 4: Capture Platform Configuration (.env)
@@ -130,7 +130,7 @@ if [ -n "$BACKUP_GITHUB_REPO" ] && [ -n "$BACKUP_GITHUB_TOKEN" ]; then
   RELEASE_RESPONSE=$(curl -s -X POST "$GH_API_URL" \
     -H "Authorization: token ${BACKUP_GITHUB_TOKEN}" \
     -H "Accept: application/vnd.github.v3+json" \
-    -d "{\"tag_name\":\"backup-${TIMESTAMP}\",\"name\":\"Backup ${TIMESTAMP}\",\"body\":\"Automated encrypted backup snapshot for KH Cloud.\",\"draft\":false,\"prerelease\":false}")
+    -d "{\"tag_name\":\"backup-${TIMESTAMP}\",\"name\":\"Backup ${TIMESTAMP}\",\"body\":\"Automated encrypted backup snapshot for Cirrus.\",\"draft\":false,\"prerelease\":false}")
   
   UPLOAD_URL=$(echo "$RELEASE_RESPONSE" | grep -o 'https://uploads.github.com/repos/[^"]*' | sed 's/{?name,label}//' | head -n 1)
 
@@ -146,7 +146,7 @@ if [ -n "$BACKUP_GITHUB_REPO" ] && [ -n "$BACKUP_GITHUB_TOKEN" ]; then
 fi
 
 # Retention policy: keep last 10 local backups
-find "$OUTPUT_DIR" -name "kh-cloud-backup-*.enc.tar.gz" -type f | sort -r | tail -n +11 | xargs -I {} $SUDO_CMD rm -f {} 2>/dev/null || true
+find "$OUTPUT_DIR" -name "cirrus-backup-*.enc.tar.gz" -type f | sort -r | tail -n +11 | xargs -I {} $SUDO_CMD rm -f {} 2>/dev/null || true
 
 echo ""
 echo -e "${GREEN}==================================================================${NC}"
@@ -157,5 +157,5 @@ echo -e "${BOLD}Archive Size:${NC}           ${CYAN}${BACKUP_SIZE}${NC}"
 echo -e "${BOLD}Encryption Key:${NC}         ${YELLOW}${BACKUP_ENCRYPTION_KEY}${NC}"
 echo ""
 echo -e "${YELLOW}👉 To restore this backup onto a new VPS at any time, run:${NC}"
-echo -e "   ${CYAN}curl -fsSL https://raw.githubusercontent.com/SoleSet/KH-cloud/main/restore.sh | bash${NC}"
+echo -e "   ${CYAN}curl -fsSL https://raw.githubusercontent.com/polikeybhuvan/Cirrus/main/restore.sh | bash${NC}"
 echo "------------------------------------------------------------------"

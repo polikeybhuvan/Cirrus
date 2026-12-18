@@ -32,13 +32,13 @@ export class BackupService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(BackupService.name);
   private backupTimer: NodeJS.Timeout | null = null;
   private isBackupRunning = false;
-  private readonly backupDir = process.env.BACKUP_DIR || '/var/lib/kh-cloud/backups';
+  private readonly backupDir = process.env.BACKUP_DIR || '/var/lib/cirrus/backups';
 
   onModuleInit() {
     this.ensureBackupDir();
 
     const encryptionKey = process.env.BACKUP_ENCRYPTION_KEY || process.env.ADMIN_API_KEY || '';
-    if (!encryptionKey || encryptionKey === 'khcloud-default-secret-key' || encryptionKey.length < 16) {
+    if (!encryptionKey || encryptionKey === 'cirrus-default-secret-key' || encryptionKey.length < 16) {
       this.logger.error('CRITICAL: BACKUP_ENCRYPTION_KEY must be set to a secure string (>= 16 chars). Automated backups are DISABLED for safety.');
       return; // Disable backups instead of crashing the server
     }
@@ -90,7 +90,7 @@ export class BackupService implements OnModuleInit, OnModuleDestroy {
     this.ensureBackupDir();
 
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const backupName = `kh-cloud-backup-${timestamp}.enc.tar.gz`;
+    const backupName = `cirrus-backup-${timestamp}.enc.tar.gz`;
     const tempDir = `/tmp/kh-backup-${Date.now()}`;
     const destinationPath = path.join(this.backupDir, backupName);
     const encryptionKey = process.env.BACKUP_ENCRYPTION_KEY || process.env.ADMIN_API_KEY;
@@ -104,7 +104,7 @@ export class BackupService implements OnModuleInit, OnModuleDestroy {
       fs.mkdirSync(path.join(tempDir, 'traefik-acme'), { recursive: true });
 
       // 1. Copy SQLite database safely
-      const dbSrc = '/var/lib/kh-cloud/db/dev.db';
+      const dbSrc = '/var/lib/cirrus/db/dev.db';
       if (fs.existsSync(dbSrc)) {
         try {
           await execAsync(`sqlite3 "${dbSrc}" "VACUUM INTO '${tempDir}/db/dev.db'"`, { timeout: 30000 });
@@ -114,7 +114,7 @@ export class BackupService implements OnModuleInit, OnModuleDestroy {
       }
 
       // 2. Copy MinIO object storage files
-      const minioSrc = '/var/lib/kh-cloud/minio';
+      const minioSrc = '/var/lib/cirrus/minio';
       if (fs.existsSync(minioSrc)) {
         try {
           await execAsync(`cp -r "${minioSrc}"/* "${tempDir}/minio/" 2>/dev/null || true`, { timeout: 60000 });
@@ -122,7 +122,7 @@ export class BackupService implements OnModuleInit, OnModuleDestroy {
       }
 
       // 3. Copy Let's Encrypt SSL certificates
-      const acmeSrc = '/var/lib/kh-cloud/traefik-acme/acme.json';
+      const acmeSrc = '/var/lib/cirrus/traefik-acme/acme.json';
       if (fs.existsSync(acmeSrc)) {
         fs.copyFileSync(acmeSrc, path.join(tempDir, 'traefik-acme', 'acme.json'));
       }
@@ -204,7 +204,7 @@ export class BackupService implements OnModuleInit, OnModuleDestroy {
           },
           body: JSON.stringify({
             tag_name: tag,
-            name: `KH Cloud Backup ${timestamp}`,
+            name: `Cirrus Backup ${timestamp}`,
             body: 'Automated encrypted backup snapshot.',
             draft: false,
             prerelease: false,

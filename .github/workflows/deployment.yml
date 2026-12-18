@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy KH Cloud to VPS
+    name: Deploy Cirrus to VPS
     runs-on: ubuntu-latest
 
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: appleboy/ssh-action@v1
         env:
           SUDO_PASS: ${{ secrets.VPS_SUDO_PASSWORD || secrets.VPS_PASSWORD }}
-          DEPLOY_PATH: ${{ vars.VPS_DEPLOY_PATH || '/root/kh-cloud' }}
+          DEPLOY_PATH: ${{ vars.VPS_DEPLOY_PATH || '/root/cirrus' }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
@@ -87,10 +87,10 @@ jobs:
               if docker compose -f docker-compose.prod.yml exec -T backend test -x ./node_modules/.bin/prisma; then
                 docker compose -f docker-compose.prod.yml exec -T backend ./node_modules/.bin/prisma db push --accept-data-loss
               fi
-              BACKEND_RUNNING=\$(docker inspect -f '{{.State.Running}}' kh-cloud-backend)
-              FRONTEND_RUNNING=\$(docker inspect -f '{{.State.Running}}' kh-cloud-frontend)
-              echo \"kh-cloud-backend running: \${BACKEND_RUNNING}\"
-              echo \"kh-cloud-frontend running: \${FRONTEND_RUNNING}\"
+              BACKEND_RUNNING=\$(docker inspect -f '{{.State.Running}}' cirrus-backend)
+              FRONTEND_RUNNING=\$(docker inspect -f '{{.State.Running}}' cirrus-frontend)
+              echo \"cirrus-backend running: \${BACKEND_RUNNING}\"
+              echo \"cirrus-frontend running: \${FRONTEND_RUNNING}\"
               if [ \"\${BACKEND_RUNNING}\" != \"true\" ] || [ \"\${FRONTEND_RUNNING}\" != \"true\" ]; then
                 docker compose -f docker-compose.prod.yml logs --tail 50 backend frontend
                 exit 1

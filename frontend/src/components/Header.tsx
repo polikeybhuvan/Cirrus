@@ -31,7 +31,7 @@ export default function Header() {
 
   const handleLogout = () => {
     localStorage.setItem('logout_initiated', 'true');
-    localStorage.removeItem('kh-cloud-session');
+    localStorage.removeItem('cirrus-session');
     logout();
     if (typeof window !== 'undefined' && !window.location.hostname.includes('localhost')) {
       window.location.href = `${getDomainUrl('auth')}?logout=true`;
@@ -82,7 +82,7 @@ export default function Header() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <img
               src="/logo.png"
-              alt="KH Cloud"
+              alt="Cirrus"
               style={{
                 width: '28px',
                 height: '28px',
@@ -94,7 +94,7 @@ export default function Header() {
               style={{ fontSize: '13px', fontWeight: 600, color: '#f1f3f6', letterSpacing: '-0.01em' }}
               className="hidden sm:block"
             >
-              KH Cloud
+              Cirrus
             </span>
           </div>
 

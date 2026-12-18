@@ -47,7 +47,7 @@ export async function sendDiscordNotification(
           ...embed,
           timestamp: embed.timestamp || new Date().toISOString(),
           footer: {
-            text: '📡 KH Cloud Alerts',
+            text: '📡 Cirrus Alerts',
           },
         },
       ],
@@ -86,7 +86,7 @@ export async function sendDirectDiscordNotification(
           ...embed,
           timestamp: new Date().toISOString(),
           footer: {
-            text: '📡 KH Cloud Alert Test',
+            text: '📡 Cirrus Alert Test',
           },
         },
       ],

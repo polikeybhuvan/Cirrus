@@ -124,7 +124,7 @@ export default function StorageTab() {
         title: updated.synced === false ? 'S3 Keys Rotated (MinIO Sync Note)' : 'S3 Credentials Rotated',
         message:
           updated.synced === false
-            ? 'Credentials rotated in KH Cloud, but MinIO admin CLI could not be reached. Retry or check MinIO container status.'
+            ? 'Credentials rotated in Cirrus, but MinIO admin CLI could not be reached. Retry or check MinIO container status.'
             : 'New Access Key and Secret Key are active and old keys have been revoked.',
         type: updated.synced === false ? 'warning' : 'success',
       });
@@ -698,7 +698,7 @@ export default function StorageTab() {
 
                 {teamApiKey && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '10px' }}>
-                    <div style={{ fontSize: '9px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#4b5563' }}>KH Cloud API Key (REST)</div>
+                    <div style={{ fontSize: '9px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#4b5563' }}>Cirrus API Key (REST)</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#0e1015', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '6px', padding: '6px 10px' }}>
                       <code style={{ flex: 1, fontSize: '11px', fontFamily: 'monospace', color: '#9ba3af', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {teamApiKey.substring(0, 14)}...

@@ -1,4 +1,4 @@
-name: Release KH Cloud
+name: Release Cirrus
 
 on:
   push:
@@ -53,15 +53,15 @@ jobs:
               --exclude='./frontend/.next' \
               --exclude='./dist' \
               --exclude='./backups' \
-              -czf ../dist/kh-cloud-${VERSION}.tar.gz .
+              -czf ../dist/cirrus-${VERSION}.tar.gz .
           mkdir -p dist
-          mv ../dist/kh-cloud-${VERSION}.tar.gz dist/
+          mv ../dist/cirrus-${VERSION}.tar.gz dist/
           ls -lh dist/
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          files: dist/kh-cloud-*.tar.gz
+          files: dist/cirrus-*.tar.gz
           generate_release_notes: true
           draft: false
           prerelease: false

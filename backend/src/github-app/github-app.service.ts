@@ -51,7 +51,7 @@ export class GithubAppService {
         headers: {
           Authorization: `Bearer ${jwt}`,
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'KH-Cloud-Backend',
+          'User-Agent': 'Cirrus-Backend',
           'X-GitHub-Api-Version': '2022-11-28',
         },
       },
@@ -89,7 +89,7 @@ export class GithubAppService {
         headers: {
           Authorization: `Bearer ${jwt}`,
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'KH-Cloud-Backend',
+          'User-Agent': 'Cirrus-Backend',
           'X-GitHub-Api-Version': '2022-11-28',
         },
       },
@@ -130,7 +130,7 @@ export class GithubAppService {
           headers: {
             Authorization: `Bearer ${jwt}`,
             Accept: 'application/vnd.github+json',
-            'User-Agent': 'KH-Cloud-Backend',
+            'User-Agent': 'Cirrus-Backend',
             'X-GitHub-Api-Version': '2022-11-28',
           },
         },
@@ -177,7 +177,7 @@ export class GithubAppService {
             headers: {
               Authorization: `Bearer ${jwt}`,
               Accept: 'application/vnd.github+json',
-              'User-Agent': 'KH-Cloud-Backend',
+              'User-Agent': 'Cirrus-Backend',
               'X-GitHub-Api-Version': '2022-11-28',
             },
           },
@@ -211,7 +211,7 @@ export class GithubAppService {
     const headers = {
       Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
-      'User-Agent': 'KH-Cloud-Backend',
+      'User-Agent': 'Cirrus-Backend',
       'X-GitHub-Api-Version': '2022-11-28',
     };
 
@@ -271,7 +271,7 @@ export class GithubAppService {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'KH-Cloud-Backend',
+        'User-Agent': 'Cirrus-Backend',
         'X-GitHub-Api-Version': '2022-11-28',
       },
     });
@@ -315,7 +315,7 @@ export class GithubAppService {
   }
 
   getInstallUrl(teamId: string, userId?: string): string {
-    const appSlug = process.env.GITHUB_APP_SLUG || 'kh-cloud-app';
+    const appSlug = process.env.GITHUB_APP_SLUG || 'cirrus-app';
     const secret = getJwtSecret();
     const payload = JSON.stringify({
       teamId,

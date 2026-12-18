@@ -158,7 +158,7 @@ export class ProjectsService implements OnModuleInit {
 
     this.logger.log('🔄 [Auto SSL Heal] Triggering Traefik restart for immediate ACME SSL provisioning...');
     return new Promise((resolve) => {
-      exec('docker restart kh-cloud-traefik', (err) => {
+      exec('docker restart cirrus-traefik', (err) => {
         if (err) {
           this.logger.error(`[Auto SSL Heal] Failed to restart Traefik container: ${err.message}`);
         } else {
@@ -200,7 +200,7 @@ export class ProjectsService implements OnModuleInit {
     const isProdContainer = fs.existsSync('/usr/src/app/storage-mock');
     const localDir = isProdContainer ? '/usr/src/app/storage-mock/envs' : path.join(process.cwd(), 'storage-mock', 'envs');
     const localPath = path.join(localDir, `${projectId}.env`);
-    const hostPath = isProdContainer ? `/var/lib/kh-cloud/storage-mock/envs/${projectId}.env` : localPath;
+    const hostPath = isProdContainer ? `/var/lib/cirrus/storage-mock/envs/${projectId}.env` : localPath;
     return { localDir, localPath, hostPath };
   }
 
@@ -568,7 +568,7 @@ export class ProjectsService implements OnModuleInit {
     await this.syncProjectEnvFile(projectId);
 
     const cleanSlug = project.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const containerName = `kh-cloud-app-${cleanSlug}-${project.id.substring(0, 8)}`;
+    const containerName = `cirrus-app-${cleanSlug}-${project.id.substring(0, 8)}`;
 
     // Trigger Docker restart asynchronously on the VPS
     exec(`docker restart ${containerName}`, (error, stdout, stderr) => {
@@ -698,7 +698,7 @@ export class ProjectsService implements OnModuleInit {
         };
 
         const cleanSlug = project.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const containerName = `kh-cloud-app-${cleanSlug}-${project.id.substring(0, 8)}`;
+        const containerName = `cirrus-app-${cleanSlug}-${project.id.substring(0, 8)}`;
 
         // Inspect running container to get its image tag
         const inspectRes = await runCmd('docker', ['inspect', '--format', '{{.Config.Image}}', containerName]);
@@ -734,7 +734,7 @@ export class ProjectsService implements OnModuleInit {
         const runArgs = [
           'run', '-d',
           '--name', containerName,
-          '--network', 'kh-cloud-network',
+          '--network', 'cirrus-network',
           '-e', `PORT=${containerPort}`,
           ...envArgs,
           '--restart', 'unless-stopped',
@@ -790,7 +790,7 @@ export class ProjectsService implements OnModuleInit {
         {
           method: 'HEAD',
           timeout: 6000,
-          headers: { 'User-Agent': 'KHCloud-SSL-Checker/1.0' },
+          headers: { 'User-Agent': 'Cirrus-SSL-Checker/1.0' },
         },
         (res: any) => {
           if (res.statusCode === 526) {
@@ -836,7 +836,7 @@ export class ProjectsService implements OnModuleInit {
           resolve({
             verified: false,
             error: 'CERT_EXPIRED',
-            details: `Origin certificate has expired. KH Cloud auto-healer is refreshing Traefik to renew it.`,
+            details: `Origin certificate has expired. Cirrus auto-healer is refreshing Traefik to renew it.`,
           });
           return;
         }
@@ -956,7 +956,7 @@ export class ProjectsService implements OnModuleInit {
         };
 
         const cleanSlug = project.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const containerName = `kh-cloud-app-${cleanSlug}-${project.id.substring(0, 8)}`;
+        const containerName = `cirrus-app-${cleanSlug}-${project.id.substring(0, 8)}`;
 
         // Inspect running container to get its image tag
         const inspectRes = await runCmd('docker', ['inspect', '--format', '{{.Config.Image}}', containerName]);
@@ -991,7 +991,7 @@ export class ProjectsService implements OnModuleInit {
         const runArgs = [
           'run', '-d',
           '--name', containerName,
-          '--network', 'kh-cloud-network',
+          '--network', 'cirrus-network',
           '-e', `PORT=${containerPort}`,
           ...envArgs,
           '--restart', 'unless-stopped',
@@ -1022,8 +1022,8 @@ export class ProjectsService implements OnModuleInit {
 
     // Stop and remove the project's Docker container and images on the host VPS
     const cleanSlug = project.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const containerName = `kh-cloud-app-${cleanSlug}-${project.id.substring(0, 8)}`;
-    const repoName = `kh-cloud-${cleanSlug}`;
+    const containerName = `cirrus-app-${cleanSlug}-${project.id.substring(0, 8)}`;
+    const repoName = `cirrus-${cleanSlug}`;
 
     exec(`docker stop ${containerName} && docker rm ${containerName}`, (error, stdout, stderr) => {
       if (error) {
@@ -1069,7 +1069,7 @@ export class ProjectsService implements OnModuleInit {
     });
     if (!project) return;
     const cleanSlug = project.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const containerName = `kh-cloud-app-${cleanSlug}-${project.id.substring(0, 8)}`;
+    const containerName = `cirrus-app-${cleanSlug}-${project.id.substring(0, 8)}`;
     return new Promise((resolve) => {
       exec(`docker stop ${containerName} && docker rm ${containerName}`, (error, stdout, stderr) => {
         resolve({ success: !error });
@@ -1144,7 +1144,7 @@ export class ProjectsService implements OnModuleInit {
   private async findProjectContainerName(project: any): Promise<string> {
     const cleanSlug = project.slug ? project.slug.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
     const shortId = project.id.substring(0, 8);
-    const expectedName = `kh-cloud-app-${cleanSlug}-${shortId}`;
+    const expectedName = `cirrus-app-${cleanSlug}-${shortId}`;
 
     const isRunning = await new Promise<boolean>((resolve) => {
       exec(`docker inspect -f "{{.State.Running}}" ${expectedName}`, { timeout: 2000 }, (err, stdout) => {
@@ -1651,7 +1651,7 @@ export class ProjectsService implements OnModuleInit {
             const ownerHint = repoOwner ? `@${repoOwner}` : 'the account that owns this repo';
             throw new Error(
               `Repository not found or access denied for "${repoFullName}". ` +
-              `Open Configure on ${ownerHint} for kh-cloud-app and grant access to this repository, then redeploy.`,
+              `Open Configure on ${ownerHint} for cirrus-app and grant access to this repository, then redeploy.`,
             );
           }
           throw new Error('Failed to clone Git repository');
@@ -1910,14 +1910,14 @@ export class ProjectsService implements OnModuleInit {
         // Docker's 'COPY . .' will skip them, causing missing env vars during the build.
         const dockerignorePath = path.join(effectiveBuildDir, '.dockerignore');
         if (fs.existsSync(dockerignorePath)) {
-          fs.appendFileSync(dockerignorePath, '\n# Auto-injected by KH Cloud to exclude git metadata and allow build-time env vars\n.git\n!.env\n!.env.production\n!.env.local\n');
+          fs.appendFileSync(dockerignorePath, '\n# Auto-injected by Cirrus to exclude git metadata and allow build-time env vars\n.git\n!.env\n!.env.production\n!.env.local\n');
           appendLog(`[Env Engine] Patched .dockerignore to exclude .git and ensure build-time environment variables are accessible.`);
         }
 
         // 4. Build Docker Image (BuildKit Engine with Smart Layer Recovery)
         cleanSlug = project.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const imageTag = `kh-cloud-${cleanSlug}:${deploymentId}`;
-        const containerName = `kh-cloud-app-${cleanSlug}-${project.id.substring(0, 8)}`;
+        const imageTag = `cirrus-${cleanSlug}:${deploymentId}`;
+        const containerName = `cirrus-app-${cleanSlug}-${project.id.substring(0, 8)}`;
 
         // Pre-build health check: keep builder cache bounded before starting heavy builds
         await runCmd('docker builder prune -f --keep-storage 2GB', buildDir).catch(() => null);
@@ -2015,7 +2015,7 @@ export class ProjectsService implements OnModuleInit {
         let runCmdString = [
           'docker run -d -i',
           `--name ${containerName}`,
-          `--network kh-cloud-network`,
+          `--network cirrus-network`,
           `-e PORT=${containerPort}`,
           envFlags,
           `--restart unless-stopped`,
@@ -2083,7 +2083,7 @@ export class ProjectsService implements OnModuleInit {
           runCmdString = [
             'docker run -d -i',
             `--name ${containerName}`,
-            `--network kh-cloud-network`,
+            `--network cirrus-network`,
             `-e PORT=${containerPort}`,
             envFlags,
             `--restart unless-stopped`,
@@ -2155,7 +2155,7 @@ export class ProjectsService implements OnModuleInit {
         appendLog(`[ERROR] Deployment failed: ${err.message}`);
 
         // Zero-Downtime Rollback: If a standby container exists, restore it immediately
-        const activeContainerName = cleanSlug ? `kh-cloud-app-${cleanSlug}-${projectId.substring(0, 8)}` : '';
+        const activeContainerName = cleanSlug ? `cirrus-app-${cleanSlug}-${projectId.substring(0, 8)}` : '';
         const standbyContainerName = activeContainerName ? `${activeContainerName}-standby` : '';
         if (standbyContainerName) {
           const hasStandby = (await runCmd(`docker inspect ${standbyContainerName}`, buildDir).catch(() => ({ code: 1 }))).code === 0;
@@ -2242,7 +2242,7 @@ export class ProjectsService implements OnModuleInit {
     if (!project) throw new NotFoundException('Project not found.');
 
     const cleanSlug = project.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const containerName = `kh-cloud-app-${cleanSlug}-${project.id.substring(0, 8)}`;
+    const containerName = `cirrus-app-${cleanSlug}-${project.id.substring(0, 8)}`;
 
     const runCmd = (cmd: string): Promise<{ code: number; stdout: string; stderr: string }> => {
       return new Promise((resolve) => {
@@ -2283,7 +2283,7 @@ export class ProjectsService implements OnModuleInit {
         }
 
         const cleanSlug = project.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const containerName = `kh-cloud-app-${cleanSlug}-${project.id.substring(0, 8)}`;
+        const containerName = `cirrus-app-${cleanSlug}-${project.id.substring(0, 8)}`;
 
         const startDockerLogs = () => {
           try {
@@ -2406,7 +2406,7 @@ export class ProjectsService implements OnModuleInit {
     // 3. Remove previous Docker images for this project (keeping only currentImageTag)
     if (cleanSlug) {
       try {
-        const repoName = `kh-cloud-${cleanSlug}`;
+        const repoName = `cirrus-${cleanSlug}`;
         const cmd = `docker images --format "{{.Repository}}:{{.Tag}}" ${repoName}`;
         const output = await new Promise<string>((resolve) => {
           exec(cmd, { timeout: 15000 }, (err, stdout) => resolve(stdout || ''));
@@ -2537,7 +2537,7 @@ export class ProjectsService implements OnModuleInit {
     }
 
     const cleanSlug = project.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const containerName = `kh-cloud-app-${cleanSlug}-${project.id.substring(0, 8)}`;
+    const containerName = `cirrus-app-${cleanSlug}-${project.id.substring(0, 8)}`;
 
     // Inspect container state
     const inspectRes = await new Promise<{ status: string; running: boolean; restarting: boolean }>((resolve) => {

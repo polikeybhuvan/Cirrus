@@ -45,8 +45,8 @@ function isLargeBodyRoute(url: string): boolean {
 async function bootstrap() {
   if (process.env.NODE_ENV === 'production') {
     const minioKey = process.env.MINIO_SECRET_KEY || process.env.STORAGE_SECRET_KEY;
-    if (!minioKey || minioKey === 'khcloudrootpassword') {
-      console.error('⚠️ WARNING: Storage secret keys are using the insecure default "khcloudrootpassword". Please change them in .env for production safety!');
+    if (!minioKey || minioKey === 'cirrusrootpassword') {
+      console.error('⚠️ WARNING: Storage secret keys are using the insecure default "cirrusrootpassword". Please change them in .env for production safety!');
       // process.exit(1); Removed to prevent crash loop
     }
   }
@@ -149,7 +149,7 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 5000);
   console.log(
-    `🚀 KH Cloud Backend API listening on http://localhost:${process.env.PORT ?? 5000}`,
+    `🚀 Cirrus Backend API listening on http://localhost:${process.env.PORT ?? 5000}`,
   );
   console.log(
     `🛡️  DDoS protection active | Allowed origins: ${allowedOrigins.join(', ')}`,

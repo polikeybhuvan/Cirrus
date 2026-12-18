@@ -6,8 +6,8 @@ export class TraefikDriver {
    * Generates Traefik routing labels exactly matching the legacy projects.service.ts behavior.
    * This ensures zero routing downtime for existing applications.
    * 
-   * @param containerName - The deterministic name of the app container (e.g. kh-cloud-app-slug-uuid)
-   * @param hostnames - Array of full hostnames (e.g. ['test.khcloud.app', 'custom.com'])
+   * @param containerName - The deterministic name of the app container (e.g. cirrus-app-slug-uuid)
+   * @param hostnames - Array of full hostnames (e.g. ['test.cirrus.app', 'custom.com'])
    * @param port - Internal exposed container port
    * @param asArray - If true, returns an array of string labels suitable for child_process.spawn args. If false, returns a single space-separated string for exec.
    */
@@ -22,7 +22,7 @@ export class TraefikDriver {
 
     const labels = [
       `traefik.enable=true`,
-      `traefik.docker.network=kh-cloud-network`,
+      `traefik.docker.network=cirrus-network`,
       `traefik.http.middlewares.${middlewareName}.headers.customrequestheaders.Host=localhost`,
       `traefik.http.routers.${containerName}.rule=${hostRules}`,
       `traefik.http.routers.${containerName}.entrypoints=websecure`,

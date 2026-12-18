@@ -56,7 +56,7 @@ describe('Projects, Deployments & Webhook Suite', () => {
       const res = await service.createProject({
         name: 'My Cool App',
         teamId: 'team-1',
-        githubRepo: 'SoleSet/KH-cloud',
+        githubRepo: 'polikeybhuvan/Cirrus',
         githubBranch: 'main',
       });
 
@@ -171,14 +171,14 @@ describe('Projects, Deployments & Webhook Suite', () => {
           id: 'proj-git',
           name: 'GitApp',
           teamId: 'team-1',
-          githubRepo: 'https://github.com/SoleSet/KH-cloud.git',
+          githubRepo: 'https://github.com/polikeybhuvan/Cirrus.git',
           githubBranch: 'main',
         },
       ]);
       const triggerSpy = jest.spyOn(service, 'triggerDeployment').mockResolvedValue({ id: 'dep-git' } as any);
 
-      await service.triggerGitOpsDeployment('SoleSet/KH-cloud', 'main', 'abc1234', 'feat: x', 'khawarahemad');
-      await service.triggerGitOpsDeployment('SoleSet/KH-cloud', 'main', 'abc1234', 'feat: x', 'khawarahemad');
+      await service.triggerGitOpsDeployment('polikeybhuvan/Cirrus', 'main', 'abc1234', 'feat: x', 'khawarahemad');
+      await service.triggerGitOpsDeployment('polikeybhuvan/Cirrus', 'main', 'abc1234', 'feat: x', 'khawarahemad');
 
       expect(triggerSpy).toHaveBeenCalledTimes(1);
       expect(triggerSpy).toHaveBeenCalledWith(
@@ -205,14 +205,14 @@ describe('Projects, Deployments & Webhook Suite', () => {
       const controller = new WebhookController(service, githubApp);
 
       const res = await controller.handleGithubWebhook(
-        { repository: { full_name: 'SoleSet/KH-cloud' }, ref: 'refs/heads/main' },
+        { repository: { full_name: 'polikeybhuvan/Cirrus' }, ref: 'refs/heads/main' },
         'push',
         'sha256=valid',
         { rawBody: Buffer.from('{}') },
       );
 
       expect(res).toEqual({ received: true });
-      expect(gitopsSpy).toHaveBeenCalledWith('SoleSet/KH-cloud', 'main');
+      expect(gitopsSpy).toHaveBeenCalledWith('polikeybhuvan/Cirrus', 'main');
     });
   });
 });

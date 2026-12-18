@@ -284,7 +284,7 @@ export class AppController {
     try {
       await sendDirectDiscordNotification(body.webhookUrl, {
         title: 'Test Notification Successful',
-        description: 'Your Discord integration for KH Cloud is successfully configured. You will now receive system notifications here based on your preferences.',
+        description: 'Your Discord integration for Cirrus is successfully configured. You will now receive system notifications here based on your preferences.',
         color: 8138221,
       });
       return { success: true };
@@ -1153,7 +1153,7 @@ export class AppController {
       headers: {
         Authorization: `Bearer ${githubOAuthToken}`,
         Accept: 'application/json',
-        'User-Agent': 'KH-Cloud-Backend',
+        'User-Agent': 'Cirrus-Backend',
       },
     }).then((r) => r.json());
 
@@ -1181,7 +1181,7 @@ export class AppController {
             headers: {
               Authorization: `Bearer ${githubOAuthToken}`,
               Accept: 'application/json',
-              'User-Agent': 'KH-Cloud-Backend',
+              'User-Agent': 'Cirrus-Backend',
             },
           }).then((r) => r.json());
           if (Array.isArray(emailsRes)) {
@@ -1437,7 +1437,7 @@ export class AppController {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>${ok ? 'GitHub App Connected' : 'Connection Failed'} - KH Cloud</title>
+  <title>${ok ? 'GitHub App Connected' : 'Connection Failed'} - Cirrus</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
     body { background: #08090c; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
@@ -1453,7 +1453,7 @@ export class AppController {
     <div class="icon">${ok ? '✓' : '⚠️'}</div>
     <h2>${ok ? 'GitHub App Connected Successfully!' : 'GitHub App Connection Issue'}</h2>
     <p>${message}</p>
-    <button class="btn" onclick="try{window.close();}catch(e){}window.location.href='${fallbackRedirect}';">Return to KH Cloud</button>
+    <button class="btn" onclick="try{window.close();}catch(e){}window.location.href='${fallbackRedirect}';">Return to Cirrus</button>
   </div>
   <script>
     const payload = ${JSON.stringify({
@@ -1522,7 +1522,7 @@ export class AppController {
     }
 
     if (exp && Date.now() > exp) {
-      if (isHtml) return renderHtmlResponse(false, 'The installation session has expired. Please try connecting again from KH Cloud.');
+      if (isHtml) return renderHtmlResponse(false, 'The installation session has expired. Please try connecting again from Cirrus.');
       throw new BadRequestException('Installation link has expired. Please try again.');
     }
 
@@ -1562,7 +1562,7 @@ export class AppController {
         headers: {
           Authorization: `Bearer ${jwt}`,
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'KH-Cloud-Backend',
+          'User-Agent': 'Cirrus-Backend',
           'X-GitHub-Api-Version': '2022-11-28',
         },
       });
@@ -1586,7 +1586,7 @@ export class AppController {
     // Verify team exists and authenticated user has DEVELOPER+ role on that team
     const team = await this.prisma.team.findUnique({ where: { id: teamId } });
     if (!team) {
-      const msg = 'KH Cloud team not found.';
+      const msg = 'Cirrus team not found.';
       if (isHtml) return renderHtmlResponse(false, msg);
       throw new BadRequestException(msg);
     }
@@ -1773,7 +1773,7 @@ export class AppController {
     @Req() req?: express.Request,
   ) {
     const userId = (req as any).user.id as string;
-    const appSlug = process.env.GITHUB_APP_SLUG || 'kh-cloud-app';
+    const appSlug = process.env.GITHUB_APP_SLUG || 'cirrus-app';
 
     if (action === 'install') {
       return {
@@ -2030,7 +2030,7 @@ export class AppController {
         headers: {
           Authorization: `Bearer ${user.githubAccessToken}`,
           Accept: 'application/json',
-          'User-Agent': 'KH-Cloud-Backend',
+          'User-Agent': 'Cirrus-Backend',
         },
       }).then((r) => r.json());
 
@@ -2078,7 +2078,7 @@ export class AppController {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
-          'User-Agent': 'KH-Cloud-Backend',
+          'User-Agent': 'Cirrus-Backend',
         },
       });
 
@@ -2612,7 +2612,7 @@ export class AppController {
       '/root',
       '/home',
       '/usr',
-      '/var/lib/kh-cloud',
+      '/var/lib/cirrus',
     ];
 
     for (const dir of dirsToCheck) {

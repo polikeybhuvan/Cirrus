@@ -34,7 +34,7 @@ export class EdgeFunctionsService {
         name: data.name,
         slug,
         teamId: data.teamId,
-        code: `// KH Cloud Edge Function: ${data.name}
+        code: `// Cirrus Edge Function: ${data.name}
 // Available context: { req, env, storage, db }
 // env = your defined environment variables
 // storage = S3-compatible client helpers (getObject, listObjects, getUrl)

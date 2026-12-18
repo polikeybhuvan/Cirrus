@@ -1,11 +1,11 @@
 services:
   traefik:
     image: traefik:v3.3
-    container_name: kh-cloud-traefik
+    container_name: cirrus-traefik
     command:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
-      - "--providers.docker.network=kh-cloud-network"
+      - "--providers.docker.network=cirrus-network"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
@@ -15,7 +15,7 @@ services:
       - "--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:-admin@${BASE_DOMAIN:-khawarahemad.com}}"
       - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
       - "--accesslog=true"
-      - "--accesslog.filepath=/var/log/kh-cloud/traefik-access.log"
+      - "--accesslog.filepath=/var/log/cirrus/traefik-access.log"
       - "--accesslog.format=json"
     environment:
       - DOCKER_API_VERSION=1.40
@@ -24,77 +24,77 @@ services:
       - "443:443"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /var/lib/kh-cloud/traefik-acme:/letsencrypt
-      - /var/log/kh-cloud:/var/log/kh-cloud
+      - /var/lib/cirrus/traefik-acme:/letsencrypt
+      - /var/log/cirrus:/var/log/cirrus
     restart: unless-stopped
     networks:
-      - kh-cloud-network
+      - cirrus-network
 
   postgres:
     image: postgres:15-alpine
-    container_name: kh-cloud-postgres
+    container_name: cirrus-postgres
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-khclouduser}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-khcloudpassword}
-      POSTGRES_DB: ${POSTGRES_DB:-khclouddb}
+      POSTGRES_USER: ${POSTGRES_USER:-cirrususer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cirruspassword}
+      POSTGRES_DB: ${POSTGRES_DB:-cirrusdb}
     volumes:
-      - /var/lib/kh-cloud/postgres:/var/lib/postgresql/data
+      - /var/lib/cirrus/postgres:/var/lib/postgresql/data
     restart: unless-stopped
     networks:
-      - kh-cloud-network
+      - cirrus-network
 
   mysql:
     image: mysql:8.0
-    container_name: kh-cloud-mysql
+    container_name: cirrus-mysql
     command: --default-authentication-plugin=mysql_native_password
     ports:
       - "3306:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-khcloudrootpassword}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-khclouddb}
-      MYSQL_USER: ${MYSQL_USER:-khclouduser}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-khcloudpassword}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cirrusrootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-cirrusdb}
+      MYSQL_USER: ${MYSQL_USER:-cirrususer}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-cirruspassword}
     volumes:
-      - /var/lib/kh-cloud/mysql:/var/lib/mysql
+      - /var/lib/cirrus/mysql:/var/lib/mysql
     restart: unless-stopped
     networks:
-      - kh-cloud-network
+      - cirrus-network
 
   mongodb:
     image: mongo:7
-    container_name: kh-cloud-mongodb
+    container_name: cirrus-mongodb
     ports:
       - "27017:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-khclouduser}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-khcloudpassword}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-cirrususer}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-cirruspassword}
     volumes:
-      - /var/lib/kh-cloud/mongodb:/data/db
+      - /var/lib/cirrus/mongodb:/data/db
     restart: unless-stopped
     networks:
-      - kh-cloud-network
+      - cirrus-network
 
   redis:
     image: redis:7-alpine
-    container_name: kh-cloud-redis
+    container_name: cirrus-redis
     ports:
       - "6379:6379"
     volumes:
-      - /var/lib/kh-cloud/redis:/data
+      - /var/lib/cirrus/redis:/data
     restart: unless-stopped
     networks:
-      - kh-cloud-network
+      - cirrus-network
 
   minio:
     image: cgr.dev/chainguard/minio:latest
-    container_name: kh-cloud-minio
+    container_name: cirrus-minio
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-khcloudroot}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-cirrusroot}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     volumes:
-      - /var/lib/kh-cloud/minio:/data
+      - /var/lib/cirrus/minio:/data
     command: server /data --console-address ":9001"
     restart: unless-stopped
     labels:
@@ -121,14 +121,14 @@ services:
       - "traefik.http.routers.minio-console.middlewares=minio-rate"
       - "traefik.http.services.minio-admin.loadbalancer.server.port=9001"
     networks:
-      - kh-cloud-network
+      - cirrus-network
 
   backend:
-    image: ghcr.io/soleset/kh-cloud-backend:latest
+    image: ghcr.io/polikeybhuvan/cirrus-backend:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: kh-cloud-backend
+    container_name: cirrus-backend
     ports:
       - "2525:2525"
     environment:
@@ -141,10 +141,10 @@ services:
       - BASE_DOMAIN=${BASE_DOMAIN:-khawarahemad.com}
       - DATABASE_URL=file:/usr/src/app/data/dev.db
       - MINIO_ENDPOINT=${MINIO_ENDPOINT:-https://s3.${BASE_DOMAIN:-khawarahemad.com}}
-      - MINIO_ACCESS_KEY=${MINIO_ROOT_USER:-khcloudroot}
+      - MINIO_ACCESS_KEY=${MINIO_ROOT_USER:-cirrusroot}
       - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD}
       - STORAGE_ENDPOINT=http://minio:9000
-      - STORAGE_ACCESS_KEY=${STORAGE_ACCESS_KEY:-khcloud_svc}
+      - STORAGE_ACCESS_KEY=${STORAGE_ACCESS_KEY:-cirrus_svc}
       - STORAGE_SECRET_KEY=${STORAGE_SECRET_KEY}
       - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
       - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
@@ -164,17 +164,17 @@ services:
       - REDIS_PORT=6379
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
-      - POSTGRES_USER=${POSTGRES_USER:-khclouduser}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-khcloudpassword}
+      - POSTGRES_USER=${POSTGRES_USER:-cirrususer}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-cirruspassword}
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
-      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-khcloudrootpassword}
-      - MYSQL_USER=${MYSQL_USER:-khclouduser}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-khcloudpassword}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-cirrusrootpassword}
+      - MYSQL_USER=${MYSQL_USER:-cirrususer}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-cirruspassword}
       - MONGO_HOST=mongodb
       - MONGO_PORT=27017
-      - MONGO_USER=${MONGO_USER:-khclouduser}
-      - MONGO_PASSWORD=${MONGO_PASSWORD:-khcloudpassword}
+      - MONGO_USER=${MONGO_USER:-cirrususer}
+      - MONGO_PASSWORD=${MONGO_PASSWORD:-cirruspassword}
       - DDOS_GLOBAL_LIMIT=${DDOS_GLOBAL_LIMIT:-200}
       - DDOS_API_LIMIT=${DDOS_API_LIMIT:-60}
       - DDOS_AUTH_LIMIT=${DDOS_AUTH_LIMIT:-10}
@@ -189,10 +189,10 @@ services:
       - JWT_SECRET=${JWT_SECRET}
       - BACKUP_ENCRYPTION_KEY=${BACKUP_ENCRYPTION_KEY:-${ADMIN_API_KEY:-}}
     volumes:
-      - /var/lib/kh-cloud/db:/usr/src/app/data
-      - /var/lib/kh-cloud/storage-mock:/usr/src/app/storage-mock
+      - /var/lib/cirrus/db:/usr/src/app/data
+      - /var/lib/cirrus/storage-mock:/usr/src/app/storage-mock
       - /var/run/docker.sock:/var/run/docker.sock
-      - /var/log/kh-cloud:/var/log/kh-cloud
+      - /var/log/cirrus:/var/log/cirrus
     depends_on:
       - redis
       - postgres
@@ -216,10 +216,10 @@ services:
       - "traefik.http.routers.backend.middlewares=api-rate"
       - "traefik.http.services.backend.loadbalancer.server.port=5000"
     networks:
-      - kh-cloud-network
+      - cirrus-network
 
   frontend:
-    image: ghcr.io/soleset/kh-cloud-frontend:latest
+    image: ghcr.io/polikeybhuvan/cirrus-frontend:latest
     build:
       context: ./frontend
       dockerfile: Dockerfile
@@ -228,7 +228,7 @@ services:
         - NEXT_PUBLIC_GOOGLE_CLIENT_ID=${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID}}
         - NEXT_PUBLIC_BASE_DOMAIN=${BASE_DOMAIN:-khawarahemad.com}
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api.${BASE_DOMAIN:-khawarahemad.com}}
-    container_name: kh-cloud-frontend
+    container_name: cirrus-frontend
     environment:
       - NEXT_PUBLIC_GITHUB_CLIENT_ID=${NEXT_PUBLIC_GITHUB_CLIENT_ID:-${GITHUB_CLIENT_ID}}
       - NEXT_PUBLIC_GOOGLE_CLIENT_ID=${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID}}
@@ -260,8 +260,8 @@ services:
       - "traefik.http.routers.frontend-catchall.middlewares=frontend-rate"
       - "traefik.http.routers.frontend-catchall.service=frontend"
     networks:
-      - kh-cloud-network
+      - cirrus-network
 
 networks:
-  kh-cloud-network:
-    name: kh-cloud-network
+  cirrus-network:
+    name: cirrus-network

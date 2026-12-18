@@ -31,7 +31,7 @@ export default function DatabasesTab() {
   const [tablesLoading, setTablesLoading] = useState(false);
 
   // SQL Console
-  const [sqlQuery, setSqlQuery] = useState('-- Welcome to the KH Cloud SQL Console\n-- Write your SQL below and press Run Query\n\nCREATE TABLE IF NOT EXISTS users (\n  id SERIAL PRIMARY KEY,\n  name TEXT NOT NULL,\n  email TEXT UNIQUE NOT NULL,\n  created_at TIMESTAMPTZ DEFAULT NOW()\n);\n\nINSERT INTO users (name, email) VALUES (\'Alex Mercer\', \'alex@khcloud.app\');\n\nSELECT * FROM users;');
+  const [sqlQuery, setSqlQuery] = useState('-- Welcome to the Cirrus SQL Console\n-- Write your SQL below and press Run Query\n\nCREATE TABLE IF NOT EXISTS users (\n  id SERIAL PRIMARY KEY,\n  name TEXT NOT NULL,\n  email TEXT UNIQUE NOT NULL,\n  created_at TIMESTAMPTZ DEFAULT NOW()\n);\n\nINSERT INTO users (name, email) VALUES (\'Alex Mercer\', \'alex@cirrus.app\');\n\nSELECT * FROM users;');
   const [queryExecuting, setQueryExecuting] = useState(false);
   const [queryResult, setQueryResult] = useState<any | null>(null);
   const [queryError, setQueryError] = useState<string | null>(null);
@@ -120,7 +120,7 @@ export default function DatabasesTab() {
         title: updated.synced === false ? 'Password Rotated (Sync Pending)' : 'Database Password Rotated',
         message:
           updated.synced === false
-            ? 'Password was updated in KH Cloud, but the database container could not be reached. Open credentials or retry later to sync.'
+            ? 'Password was updated in Cirrus, but the database container could not be reached. Open credentials or retry later to sync.'
             : 'New database password is active. Copy your updated connection string.',
         type: updated.synced === false ? 'warning' : 'success',
       });
@@ -413,7 +413,7 @@ export default function DatabasesTab() {
 
   const getConnectionString = (db: any) => {
     if (!db) return '';
-    const user = db.username || (db.type === 'REDIS' ? 'default' : 'khclouduser');
+    const user = db.username || (db.type === 'REDIS' ? 'default' : 'cirrususer');
     const pass = db.password || '••••••••';
     const dbName = db.dbName || (db.type === 'REDIS' ? '0' : db.name);
     if (db.type === 'POSTGRESQL') return `postgresql://${user}:${pass}@${db.host}:${db.port}/${dbName}`;
@@ -808,7 +808,7 @@ export default function DatabasesTab() {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div style={{ fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#4b5563' }}>Internal URI (Used in KH Cloud apps)</div>
+                  <div style={{ fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#4b5563' }}>Internal URI (Used in Cirrus apps)</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#08090c', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '8px', padding: '10px 14px' }}>
                     <code style={{ flex: 1, fontSize: '12px', fontFamily: 'monospace', color: '#c4b5fd', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{getConnectionString(activeDb)}</code>
                     <button onClick={() => handleCopy(getConnectionString(activeDb), activeDb.id + '-uri')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: copiedId === activeDb.id + '-uri' ? '#22c55e' : '#4b5563' }}>
@@ -824,7 +824,7 @@ export default function DatabasesTab() {
                       { label: 'Host / Server', value: activeDb.host },
                       { label: 'Port', value: String(activeDb.port) },
                       { label: 'Database Name', value: activeDb.dbName || (activeDb.type === 'REDIS' ? '0 (default)' : activeDb.name) },
-                      { label: 'Username', value: activeDb.username || (activeDb.type === 'REDIS' ? 'default' : 'khclouduser') },
+                      { label: 'Username', value: activeDb.username || (activeDb.type === 'REDIS' ? 'default' : 'cirrususer') },
                     ].map(f => (
                       <div key={f.label} style={{ display: 'flex', flexDirection: 'column', gap: '4px', borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: '8px' }}>
                         <span style={{ fontSize: '9px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#4b5563' }}>{f.label}</span>
@@ -892,7 +892,7 @@ const pool = new Pool({
   host:     '${activeDb.host}',
   port:      ${activeDb.port},
   database: '${activeDb.dbName || activeDb.name}',
-  user:     '${activeDb.username || 'khclouduser'}',
+  user:     '${activeDb.username || 'cirrususer'}',
   password: '${activeDb.password || 'YOUR_DB_PASSWORD'}',
   ssl:      { rejectUnauthorized: false },
 });
@@ -927,7 +927,7 @@ conn = psycopg2.connect(
     host="${activeDb.host}",
     port=${activeDb.port},
     dbname="${activeDb.dbName || activeDb.name}",
-    user="${activeDb.username || 'khclouduser'}",
+    user="${activeDb.username || 'cirrususer'}",
     password="${activeDb.password || 'YOUR_DB_PASSWORD'}",
     sslmode="require"
 )
@@ -1191,7 +1191,7 @@ func main() {
                           1. Linux Host Firewall (UFW)
                         </div>
                         <div style={{ fontSize: '11px', color: '#6b7280', marginBottom: '8px' }}>
-                          If your KH Cloud server runs on Ubuntu/Debian VPS, unblock port {activeDb.port}:
+                          If your Cirrus server runs on Ubuntu/Debian VPS, unblock port {activeDb.port}:
                         </div>
                         <code style={{ display: 'block', backgroundColor: '#000', padding: '8px', borderRadius: '5px', fontSize: '10px', color: '#c4b5fd', fontFamily: 'monospace' }}>
                           sudo ufw allow {activeDb.port}/tcp<br />

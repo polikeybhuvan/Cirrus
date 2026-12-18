@@ -40,7 +40,7 @@ export class DatabasesService implements OnModuleInit {
           await this.provisionPostgresDatabase(db.username, db.password, db.dbName);
         }
       }
-      this.logger.log(`Verified and synced ${postgresDbs.length} PostgreSQL instances in kh-cloud-postgres`);
+      this.logger.log(`Verified and synced ${postgresDbs.length} PostgreSQL instances in cirrus-postgres`);
     } catch (err: any) {
       this.logger.warn(`Failed to sync PostgreSQL instances: ${err.message}`);
     }
@@ -56,7 +56,7 @@ export class DatabasesService implements OnModuleInit {
           await this.provisionMysqlDatabase(db.username, db.password, db.dbName);
         }
       }
-      this.logger.log(`Verified and synced ${mysqlDbs.length} MySQL instances in kh-cloud-mysql`);
+      this.logger.log(`Verified and synced ${mysqlDbs.length} MySQL instances in cirrus-mysql`);
     } catch (err: any) {
       this.logger.warn(`Failed to sync MySQL instances: ${err.message}`);
     }
@@ -72,7 +72,7 @@ export class DatabasesService implements OnModuleInit {
           await this.provisionRedisDatabase(db.username || 'default', db.password);
         }
       }
-      this.logger.log(`Verified and synced ${redisDbs.length} Redis instances in kh-cloud-redis`);
+      this.logger.log(`Verified and synced ${redisDbs.length} Redis instances in cirrus-redis`);
     } catch (err: any) {
       this.logger.warn(`Failed to sync Redis instances: ${err.message}`);
     }
@@ -88,7 +88,7 @@ export class DatabasesService implements OnModuleInit {
           await this.provisionMongoDatabase(db.username, db.password, db.dbName);
         }
       }
-      this.logger.log(`Verified and synced ${mongoDbs.length} MongoDB instances in kh-cloud-mongodb`);
+      this.logger.log(`Verified and synced ${mongoDbs.length} MongoDB instances in cirrus-mongodb`);
     } catch (err: any) {
       this.logger.warn(`Failed to sync MongoDB instances: ${err.message}`);
     }
@@ -205,7 +205,7 @@ export class DatabasesService implements OnModuleInit {
     const safeUser = (username || (type === 'REDIS' ? 'default' : '')).replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
     if (!safeUser) return true;
     if (type === 'POSTGRESQL') {
-      const pgRoot = (process.env.POSTGRES_USER || 'khclouduser').toLowerCase();
+      const pgRoot = (process.env.POSTGRES_USER || 'cirrususer').toLowerCase();
       return safeUser === pgRoot || safeUser === 'postgres';
     }
     if (type === 'MYSQL') {
@@ -215,7 +215,7 @@ export class DatabasesService implements OnModuleInit {
       return safeUser === 'default';
     }
     if (type === ('MONGODB' as DatabaseType)) {
-      const mongoRoot = (process.env.MONGO_USER || 'khclouduser').toLowerCase();
+      const mongoRoot = (process.env.MONGO_USER || 'cirrususer').toLowerCase();
       return safeUser === 'root' || safeUser === mongoRoot;
     }
     return false;
@@ -438,8 +438,8 @@ export class DatabasesService implements OnModuleInit {
     const isProd = process.env.NODE_ENV === 'production';
     const host = isProd ? 'postgres' : (process.env.POSTGRES_HOST || 'localhost');
     const port = parseInt(process.env.POSTGRES_PORT || '5432', 10);
-    const user = db.username || process.env.POSTGRES_USER || 'khclouduser';
-    const password = db.password || process.env.POSTGRES_PASSWORD || 'khcloudpassword';
+    const user = db.username || process.env.POSTGRES_USER || 'cirrususer';
+    const password = db.password || process.env.POSTGRES_PASSWORD || 'cirruspassword';
     const database = db.dbName || 'postgres';
 
     return new PgClient({
@@ -456,8 +456,8 @@ export class DatabasesService implements OnModuleInit {
     const isProd = process.env.NODE_ENV === 'production';
     const host = isProd ? 'mysql' : (process.env.MYSQL_HOST || 'localhost');
     const port = parseInt(process.env.MYSQL_PORT || '3306', 10);
-    const user = db.username || process.env.MYSQL_USER || 'khclouduser';
-    const password = db.password || process.env.MYSQL_PASSWORD || 'khcloudpassword';
+    const user = db.username || process.env.MYSQL_USER || 'cirrususer';
+    const password = db.password || process.env.MYSQL_PASSWORD || 'cirruspassword';
     const database = db.dbName || undefined;
 
     return await mysql.createConnection({
@@ -1213,7 +1213,7 @@ export class DatabasesService implements OnModuleInit {
       const safeDb = dbName.replace(/[^a-zA-Z0-9_]/g, '');
       const safePass = password.replace(/'/g, "''");
 
-      const isSuperUser = safeUser.toLowerCase() === (process.env.POSTGRES_USER || 'khclouduser').toLowerCase() || safeUser.toLowerCase() === 'postgres';
+      const isSuperUser = safeUser.toLowerCase() === (process.env.POSTGRES_USER || 'cirrususer').toLowerCase() || safeUser.toLowerCase() === 'postgres';
       const roleScript = isSuperUser
         ? `-- Superuser "${safeUser}" is managed by platform environment; preserve credentials`
         : `
@@ -1248,24 +1248,24 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO "${safeUser}
 
       const shellScript = `
 echo '${base64Sql}' | base64 -d > /tmp/provision_${safeUser}.sql
-PUSER="\${POSTGRES_USER:-khclouduser}"
-PPASS="\${POSTGRES_PASSWORD:-khcloudpassword}"
+PUSER="\${POSTGRES_USER:-cirrususer}"
+PPASS="\${POSTGRES_PASSWORD:-cirruspassword}"
 PDB="\${POSTGRES_DB:-postgres}"
 export PGPASSWORD="$PPASS"
 
 psql -U "$PUSER" -d "$PDB" -f /tmp/provision_${safeUser}.sql 2>/dev/null || \\
 psql -U postgres -d postgres -f /tmp/provision_${safeUser}.sql 2>/dev/null || \\
-psql -U khclouduser -d khclouddb -f /tmp/provision_${safeUser}.sql 2>/dev/null || \\
+psql -U cirrususer -d cirrusdb -f /tmp/provision_${safeUser}.sql 2>/dev/null || \\
 psql -U "$PUSER" -d postgres -f /tmp/provision_${safeUser}.sql
 
 rm -f /tmp/provision_${safeUser}.sql
 `;
 
       const base64Shell = Buffer.from(shellScript).toString('base64');
-      const cmd = `docker exec -i kh-cloud-postgres sh -c "echo '${base64Shell}' | base64 -d | sh"`;
+      const cmd = `docker exec -i cirrus-postgres sh -c "echo '${base64Shell}' | base64 -d | sh"`;
 
       await execAsync(cmd, { timeout: 15000 });
-      this.logger.log(`Provisioned PostgreSQL user "${safeUser}" and database "${safeDb}" in kh-cloud-postgres`);
+      this.logger.log(`Provisioned PostgreSQL user "${safeUser}" and database "${safeDb}" in cirrus-postgres`);
       return true;
     } catch (e: any) {
       this.logger.warn(`Postgres provision note for ${username}: ${e.message}`);
@@ -1293,12 +1293,12 @@ ALTER USER '${safeUser}'@'%' IDENTIFIED WITH mysql_native_password BY '${safePas
 GRANT ALL PRIVILEGES ON \\\`${safeDb}\\\`.* TO '${safeUser}'@'%';
 FLUSH PRIVILEGES;
 `;
-      const rootPass = process.env.MYSQL_ROOT_PASSWORD || 'khcloudrootpassword';
+      const rootPass = process.env.MYSQL_ROOT_PASSWORD || 'cirrusrootpassword';
       const oneLine = sql.replace(/\n/g, ' ').replace(/"/g, '\\"');
-      const cmd = `docker exec -i kh-cloud-mysql mysql -uroot -p"${rootPass}" -e "${oneLine}"`;
+      const cmd = `docker exec -i cirrus-mysql mysql -uroot -p"${rootPass}" -e "${oneLine}"`;
 
       await execAsync(cmd, { timeout: 15000 });
-      this.logger.log(`Provisioned MySQL user "${safeUser}" and database "${safeDb}" in kh-cloud-mysql`);
+      this.logger.log(`Provisioned MySQL user "${safeUser}" and database "${safeDb}" in cirrus-mysql`);
       return true;
     } catch (e: any) {
       this.logger.warn(`MySQL provision note for ${username}: ${e.message}`);
@@ -1325,9 +1325,9 @@ FLUSH PRIVILEGES;
       }
 
       // Replace any prior user passwords before setting the new password while preserving other ACL settings
-      const cmd = `docker exec -i kh-cloud-redis redis-cli ACL SETUSER ${safeUser} resetpass on ">${safePass}" "~*" "+@all"`;
+      const cmd = `docker exec -i cirrus-redis redis-cli ACL SETUSER ${safeUser} resetpass on ">${safePass}" "~*" "+@all"`;
       await execAsync(cmd, { timeout: 10000 });
-      this.logger.log(`Provisioned Redis ACL user "${safeUser}" in kh-cloud-redis`);
+      this.logger.log(`Provisioned Redis ACL user "${safeUser}" in cirrus-redis`);
       return true;
     } catch (e: any) {
       this.logger.warn(`Redis provision note for ${username}: ${e.message}`);
@@ -1349,8 +1349,8 @@ FLUSH PRIVILEGES;
       const safeDb = dbName.replace(/[^a-zA-Z0-9_]/g, '');
       const safePass = password.replace(/["'\\]/g, '');
 
-      const rootUser = (process.env.MONGO_USER || 'khclouduser').replace(/[^a-zA-Z0-9_]/g, '');
-      const rootPass = (process.env.MONGO_PASSWORD || 'khcloudpassword').replace(/["'\\]/g, '');
+      const rootUser = (process.env.MONGO_USER || 'cirrususer').replace(/[^a-zA-Z0-9_]/g, '');
+      const rootPass = (process.env.MONGO_PASSWORD || 'cirruspassword').replace(/["'\\]/g, '');
 
       const jsScript = `
 const targetDb = db.getSiblingDB(${JSON.stringify(safeDb)});
@@ -1362,9 +1362,9 @@ if (existing) {
 }
 `;
       const b64 = Buffer.from(jsScript).toString('base64');
-      const cmd = `docker exec -i kh-cloud-mongodb sh -c "echo '${b64}' | base64 -d | mongosh --quiet --username '${rootUser}' --password '${rootPass}' --authenticationDatabase admin"`;
+      const cmd = `docker exec -i cirrus-mongodb sh -c "echo '${b64}' | base64 -d | mongosh --quiet --username '${rootUser}' --password '${rootPass}' --authenticationDatabase admin"`;
       await execAsync(cmd, { timeout: 15000 });
-      this.logger.log(`Provisioned MongoDB user "${safeUser}" on database "${safeDb}" in kh-cloud-mongodb`);
+      this.logger.log(`Provisioned MongoDB user "${safeUser}" on database "${safeDb}" in cirrus-mongodb`);
       return true;
     } catch (e: any) {
       this.logger.warn(`MongoDB provision note for ${username}: ${e.message}`);

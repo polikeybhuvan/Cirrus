@@ -103,7 +103,7 @@ export default function AiDeployChat() {
     {
       role: 'assistant',
       content:
-        'Hi! I am your **KH-Cloud AI Deploy Assistant**. I can inspect your project logs, suggest fixes, deploy websites, create PostgreSQL/MySQL/Redis databases, create Edge Functions, and guide you on connecting everything — strictly scoped to your current team workspace.',
+        'Hi! I am your **Cirrus AI Deploy Assistant**. I can inspect your project logs, suggest fixes, deploy websites, create PostgreSQL/MySQL/Redis databases, create Edge Functions, and guide you on connecting everything — strictly scoped to your current team workspace.',
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);

@@ -1,6 +1,6 @@
-# Contributing to KH-Cloud
+# Contributing to Cirrus
 
-Thank you for your interest in contributing to **KH-Cloud**!
+Thank you for your interest in contributing to **Cirrus**!
 
 ## Getting Started
 

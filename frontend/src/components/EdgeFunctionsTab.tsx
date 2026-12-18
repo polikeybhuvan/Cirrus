@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useDialog } from './CustomDialogProvider';
 
-const DEFAULT_CODE = `// KH Cloud Edge Function
+const DEFAULT_CODE = `// Cirrus Edge Function
 // Available context: { req, env, storage }
 // - req: { method, path, query, body, headers }
 // - env: your configured environment variables
@@ -30,7 +30,7 @@ export default async function handler({ req, env, storage }) {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
     body: {
-      message: 'Hello from KH Cloud Edge!',
+      message: 'Hello from Cirrus Edge!',
       method,
       path,
       timestamp: new Date().toISOString(),
@@ -258,7 +258,7 @@ export default function EdgeFunctionsTab() {
             }}>
               <span style={{ fontSize: '11px', color: '#f59e0b', fontFamily: 'monospace', fontWeight: 500 }}>handler.js</span>
               <span style={{ fontSize: '11px', color: '#4b5563' }}>·</span>
-              <span style={{ fontSize: '11px', color: '#4b5563' }}>KH Cloud Edge Runtime v1</span>
+              <span style={{ fontSize: '11px', color: '#4b5563' }}>Cirrus Edge Runtime v1</span>
             </div>
             <textarea
               value={code}
