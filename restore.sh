@@ -236,7 +236,7 @@ echo "    Waiting for services to warm up..."
 sleep 6
 
 # Synchronize database schema inside backend
-$SUDO_CMD docker compose -f docker-compose.prod.yml exec -T backend npx prisma db push --accept-data-loss
+$SUDO_CMD docker compose -f docker-compose.prod.yml exec -T backend npx prisma db push
 
 # Load active config
 if [ -f .env ]; then

@@ -642,7 +642,7 @@ export class AiService {
           await this.planLimits.enforceStorageAccess(teamId);
           const bucketName = String(args.name || '').trim().toLowerCase();
           const bucket = await this.storage.createBucket(bucketName, Boolean(args.isPublic), teamId);
-          const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+          const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
           const endpoint =
             process.env.NODE_ENV === 'production'
               ? `https://s3.${baseDomain}`

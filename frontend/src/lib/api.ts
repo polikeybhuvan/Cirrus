@@ -13,7 +13,7 @@ export const getBaseDomain = (): string => {
     }
     return hostname;
   }
-  return 'khawarahemad.com';
+  return 'yourdomain.com';
 };
 
 export const getDomainUrl = (subdomain: 'cloud' | 'api' | 'auth' | 'admin' | 'storage' | 's3' | 'cdn'): string => {
@@ -29,7 +29,7 @@ export const getDomainUrl = (subdomain: 'cloud' | 'api' | 'auth' | 'admin' | 'st
     if (subdomain === 'api') return `https://api.${base}/api`;
     return `https://${subdomain}.${base}`;
   }
-  const base = process.env.NEXT_PUBLIC_BASE_DOMAIN || 'khawarahemad.com';
+  const base = process.env.NEXT_PUBLIC_BASE_DOMAIN || 'yourdomain.com';
   if (subdomain === 'api') return `https://api.${base}/api`;
   return `https://${subdomain}.${base}`;
 };

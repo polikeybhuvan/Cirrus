@@ -16,6 +16,7 @@ NC='\033[0m' # No Color
 
 # Determine installation directory
 INSTALL_DIR="${CIRRUS_DIR:-/opt/cirrus}"
+if [ ! -d "$INSTALL_DIR" ] && [ -d /opt/kh-cloud ]; then INSTALL_DIR=/opt/kh-cloud; fi
 if [ ! -d "$INSTALL_DIR" ] && [ -f "./docker-compose.prod.yml" ]; then
   INSTALL_DIR="$(pwd)"
 fi
@@ -46,9 +47,14 @@ cd "$INSTALL_DIR"
 
 # Step 1: Pull latest source code from main
 echo -e "${CYAN}==> [1/4] Pulling Latest Source Code...${NC}"
+$SUDO_CMD git remote set-url origin https://github.com/polikeybhuvan/Cirrus.git
 $SUDO_CMD git fetch --all --tags
-$SUDO_CMD git pull origin main
+$SUDO_CMD git pull --ff-only origin main
 echo -e "    ${GREEN}✓ Repository updated successfully.${NC}"
+
+# Migrate old data paths before starting Cirrus services.
+echo -e "${CYAN}==> Migrating legacy KH Cloud data paths...${NC}"
+if [ -f ./migrate-legacy.sh ]; then $SUDO_CMD bash ./migrate-legacy.sh; fi
 
 # Step 2: Ensure persistent volume directories exist
 echo -e "${CYAN}==> [2/4] Verifying Storage & Volume Permissions...${NC}"
@@ -79,7 +85,7 @@ sleep 5
 
 # Step 4: Run database schema sync
 echo -e "${CYAN}==> [4/4] Synchronizing Database Schema (Prisma)...${NC}"
-$SUDO_CMD docker compose -f docker-compose.prod.yml exec -T backend npx prisma db push --accept-data-loss
+$SUDO_CMD docker compose -f docker-compose.prod.yml exec -T backend npx prisma db push
 
 # Clean dangling Docker images to free disk space
 $SUDO_CMD docker image prune -f >/dev/null 2>&1 || true

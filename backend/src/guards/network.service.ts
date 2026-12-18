@@ -93,7 +93,7 @@ export class NetworkService implements OnModuleInit {
           select: { slug: true, name: true, domains: { select: { hostname: true } } },
         });
         const hosts: string[] = [];
-        const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+        const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
         if (project?.slug) {
           hosts.push(`${project.slug.toLowerCase()}.${baseDomain}`);
           hosts.push(`${project.slug.toLowerCase().replace(/[^a-z0-9]/g, '')}.${baseDomain}`);

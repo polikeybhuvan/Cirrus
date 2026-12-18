@@ -100,7 +100,7 @@ export class NetworkingController {
     
     if (!project) throw new NotFoundException('Project not found');
     
-    const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+    const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
     const verifiedCustom = project.domains.find(d => d.isCustom && d.status === 'ACTIVE');
     const defaultDomain = project.domains.find(d => !d.isCustom);
     const canonicalDomain = verifiedCustom?.hostname || defaultDomain?.hostname || project.domains[0]?.hostname || `${project.slug}.${baseDomain}`;

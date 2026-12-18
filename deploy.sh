@@ -49,7 +49,7 @@ echo "=== [4/5] Running Database Schema Sync (Prisma) ==="
 sleep 5
 
 # Synchronize database tables inside the running backend container
-sudo docker compose -f docker-compose.prod.yml exec -T backend npx prisma db push --accept-data-loss
+sudo docker compose -f docker-compose.prod.yml exec -T backend npx prisma db push
 
 # Load .env if present
 if [ -f .env ]; then
@@ -58,7 +58,7 @@ if [ -f .env ]; then
   set +a
 fi
 
-DOMAIN="${BASE_DOMAIN:-khawarahemad.com}"
+DOMAIN="${BASE_DOMAIN:-yourdomain.com}"
 SERVER_IP=$(curl -s https://api.ipify.org || echo "YOUR_VPS_IP")
 
 echo "=== [5/5] Deployment Successful! ==="

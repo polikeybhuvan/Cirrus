@@ -475,7 +475,7 @@ model MailDomain {
   dkimPublicKey  String
   spfRecord      String
   dmarcRecord    String
-  mxRecord       String    @default("mail.khawarahemad.com")
+  mxRecord       String    @default("mail.yourdomain.com")
   status         String    @default("PENDING_DNS") // PENDING_DNS, VERIFIED, FAILED
   spfVerified    Boolean   @default(false)
   dkimVerified   Boolean   @default(false)

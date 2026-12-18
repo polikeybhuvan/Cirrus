@@ -116,7 +116,7 @@ export class DatabasesService implements OnModuleInit {
     const teamPrefix = cleanTeamId.substring(0, 8);
     const idPrefix = dbId.toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 6);
     const cleanDbName = data.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'db';
-    const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+    const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
     const host = `${cleanDbName}-${teamPrefix}-${data.type.toLowerCase()}.db.${baseDomain}`;
     const port =
       data.type === 'POSTGRESQL'

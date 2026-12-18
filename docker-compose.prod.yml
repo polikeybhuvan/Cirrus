@@ -12,7 +12,7 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
       - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
-      - "--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:-admin@${BASE_DOMAIN:-khawarahemad.com}}"
+      - "--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:-admin@${BASE_DOMAIN:-yourdomain.com}}"
       - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
       - "--accesslog=true"
       - "--accesslog.filepath=/var/log/cirrus/traefik-access.log"
@@ -107,14 +107,14 @@ services:
       - "traefik.http.middlewares.minio-rate.ratelimit.period=1s"
       - "traefik.http.middlewares.minio-rate.ratelimit.sourcecriterion.ipstrategy.depth=1"
       # S3 API routing (s3.<BASE_DOMAIN>)
-      - "traefik.http.routers.minio.rule=Host(`s3.${BASE_DOMAIN:-khawarahemad.com}`)"
+      - "traefik.http.routers.minio.rule=Host(`s3.${BASE_DOMAIN:-yourdomain.com}`)"
       - "traefik.http.routers.minio.entrypoints=websecure"
       - "traefik.http.routers.minio.tls.certresolver=letsencrypt"
       - "traefik.http.routers.minio.service=minio-api"
       - "traefik.http.routers.minio.middlewares=minio-rate"
       - "traefik.http.services.minio-api.loadbalancer.server.port=9000"
       # Raw MinIO Console routing (minio-console.<BASE_DOMAIN>)
-      - "traefik.http.routers.minio-console.rule=Host(`minio-console.${BASE_DOMAIN:-khawarahemad.com}`)"
+      - "traefik.http.routers.minio-console.rule=Host(`minio-console.${BASE_DOMAIN:-yourdomain.com}`)"
       - "traefik.http.routers.minio-console.entrypoints=websecure"
       - "traefik.http.routers.minio-console.tls.certresolver=letsencrypt"
       - "traefik.http.routers.minio-console.service=minio-admin"
@@ -134,13 +134,13 @@ services:
     environment:
       - PORT=5000
       - SMTP_PORT=2525
-      - SERVER_IP=204.168.147.13
+      - SERVER_IP=${SERVER_IP:-}
       - NODE_ENV=production
       - DOCKER_BUILDKIT=1
       - COMPOSE_DOCKER_CLI_BUILD=1
-      - BASE_DOMAIN=${BASE_DOMAIN:-khawarahemad.com}
+      - BASE_DOMAIN=${BASE_DOMAIN:-yourdomain.com}
       - DATABASE_URL=file:/usr/src/app/data/dev.db
-      - MINIO_ENDPOINT=${MINIO_ENDPOINT:-https://s3.${BASE_DOMAIN:-khawarahemad.com}}
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT:-https://s3.${BASE_DOMAIN:-yourdomain.com}}
       - MINIO_ACCESS_KEY=${MINIO_ROOT_USER:-cirrusroot}
       - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD}
       - STORAGE_ENDPOINT=http://minio:9000
@@ -210,7 +210,7 @@ services:
       - "traefik.http.middlewares.api-rate.ratelimit.period=1s"
       - "traefik.http.middlewares.api-rate.ratelimit.sourcecriterion.ipstrategy.depth=1"
       # API, Storage, and Mail REST routing (api.<BASE_DOMAIN>, storage.<BASE_DOMAIN>, mail.<BASE_DOMAIN>)
-      - "traefik.http.routers.backend.rule=Host(`api.${BASE_DOMAIN:-khawarahemad.com}`) || Host(`storage.${BASE_DOMAIN:-khawarahemad.com}`) || Host(`mail.${BASE_DOMAIN:-khawarahemad.com}`)"
+      - "traefik.http.routers.backend.rule=Host(`api.${BASE_DOMAIN:-yourdomain.com}`) || Host(`storage.${BASE_DOMAIN:-yourdomain.com}`) || Host(`mail.${BASE_DOMAIN:-yourdomain.com}`)"
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.middlewares=api-rate"
@@ -226,14 +226,16 @@ services:
       args:
         - NEXT_PUBLIC_GITHUB_CLIENT_ID=${NEXT_PUBLIC_GITHUB_CLIENT_ID:-${GITHUB_CLIENT_ID}}
         - NEXT_PUBLIC_GOOGLE_CLIENT_ID=${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID}}
-        - NEXT_PUBLIC_BASE_DOMAIN=${BASE_DOMAIN:-khawarahemad.com}
-        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api.${BASE_DOMAIN:-khawarahemad.com}}
+        - NEXT_PUBLIC_BASE_DOMAIN=${BASE_DOMAIN:-yourdomain.com}
+        - NEXT_PUBLIC_SERVER_IP=${SERVER_IP:-}
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api.${BASE_DOMAIN:-yourdomain.com}}
     container_name: cirrus-frontend
     environment:
       - NEXT_PUBLIC_GITHUB_CLIENT_ID=${NEXT_PUBLIC_GITHUB_CLIENT_ID:-${GITHUB_CLIENT_ID}}
       - NEXT_PUBLIC_GOOGLE_CLIENT_ID=${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID}}
-      - NEXT_PUBLIC_BASE_DOMAIN=${BASE_DOMAIN:-khawarahemad.com}
-      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api.${BASE_DOMAIN:-khawarahemad.com}}
+      - NEXT_PUBLIC_BASE_DOMAIN=${BASE_DOMAIN:-yourdomain.com}
+      - NEXT_PUBLIC_SERVER_IP=${SERVER_IP:-}
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api.${BASE_DOMAIN:-yourdomain.com}}
     depends_on:
       - backend
     restart: unless-stopped
@@ -247,7 +249,7 @@ services:
       - "traefik.http.middlewares.frontend-rate.ratelimit.period=1s"
       - "traefik.http.middlewares.frontend-rate.ratelimit.sourcecriterion.ipstrategy.depth=1"
       # Dashboard routing (cloud.<BASE_DOMAIN>, cdn.<BASE_DOMAIN>, admin.<BASE_DOMAIN>, and auth.<BASE_DOMAIN>)
-      - "traefik.http.routers.frontend.rule=Host(`cloud.${BASE_DOMAIN:-khawarahemad.com}`) || Host(`cdn.${BASE_DOMAIN:-khawarahemad.com}`) || Host(`admin.${BASE_DOMAIN:-khawarahemad.com}`) || Host(`auth.${BASE_DOMAIN:-khawarahemad.com}`)"
+      - "traefik.http.routers.frontend.rule=Host(`cloud.${BASE_DOMAIN:-yourdomain.com}`) || Host(`cdn.${BASE_DOMAIN:-yourdomain.com}`) || Host(`admin.${BASE_DOMAIN:-yourdomain.com}`) || Host(`auth.${BASE_DOMAIN:-yourdomain.com}`)"
       - "traefik.http.routers.frontend.entrypoints=websecure"
       - "traefik.http.routers.frontend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.frontend.middlewares=frontend-rate"

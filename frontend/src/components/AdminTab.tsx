@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAppStore } from '@/lib/store';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, getBaseDomain } from '@/lib/api';
 import { 
   Users, Layers, HardDrive, CreditCard, Shield, Trash2, 
   RefreshCw, Power, Check, Loader2, Search, Sliders, Copy, ExternalLink, Pencil, Database
@@ -507,8 +507,8 @@ export default function AdminTab() {
                         </div>
                         
                         <div style={{ fontFamily: 'monospace', fontSize: '10px' }}>
-                          <a href={`https://${p.slug}.cirrus.app`} target="_blank" rel="noreferrer" style={{ color: '#c4b5fd', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }} className="hover:underline">
-                            {p.slug}.cirrus.app <ExternalLink size={9} />
+                          <a href={`https://${p.slug}.${getBaseDomain()}`} target="_blank" rel="noreferrer" style={{ color: '#c4b5fd', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }} className="hover:underline">
+                            {p.slug}.{getBaseDomain()} <ExternalLink size={9} />
                           </a>
                         </div>
                         

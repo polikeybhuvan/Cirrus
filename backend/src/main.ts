@@ -9,7 +9,7 @@ import cookieParser from 'cookie-parser';
 // and user project subdomains (*.<BASE_DOMAIN>).
 // In local development (NODE_ENV !== 'production'), localhost origins are also permitted.
 // ---------------------------------------------------------------------------
-const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
 
 const PRODUCTION_ORIGINS = [
   `https://cloud.${baseDomain}`,

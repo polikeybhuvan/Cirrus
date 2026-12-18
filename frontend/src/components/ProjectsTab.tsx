@@ -1912,7 +1912,7 @@ export default function ProjectsTab() {
                               <span style={{ fontSize: '11px', color: '#8a929e' }}>Apex / Root &amp; Subdomains (@ or www)</span>
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', fontFamily: 'monospace', fontSize: '11px' }}>
-                              {[{ l: 'Type', v: 'A', c: '#f59e0b' }, { l: 'Name / Host', v: dtype === 'www' ? 'www' : '@', c: '#f1f3f6' }, { l: 'Value / IPv4', v: '204.168.147.13', c: '#22c55e' }].map((f, i) => (
+                              {[{ l: 'Type', v: 'A', c: '#f59e0b' }, { l: 'Name / Host', v: dtype === 'www' ? 'www' : '@', c: '#f1f3f6' }, { l: 'Value / IPv4', v: process.env.NEXT_PUBLIC_SERVER_IP || 'Set SERVER_IP in .env', c: '#22c55e' }].map((f, i) => (
                                 <div key={f.l} style={{ padding: '10px 12px', borderRight: i < 2 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
                                   <div style={{ fontSize: '9px', color: '#4b5563', marginBottom: '4px', textTransform: 'uppercase' }}>{f.l}</div>
                                   <span style={{ color: f.c, fontWeight: 700 }}>{f.v}</span>
@@ -1940,7 +1940,7 @@ export default function ProjectsTab() {
                         )}
                         <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', lineHeight: '1.5' }}>
                           ☁ <strong style={{ color: '#e5e7eb' }}>Cloudflare Users Notice:</strong><br />
-                          1. <strong>Do NOT use CNAME on Cloudflare:</strong> It causes <strong style={{ color: '#ef4444' }}>Error 1014 (CNAME Cross-User Banned)</strong>. Use an <strong>A Record</strong> pointing to <code style={{ color: '#22c55e', backgroundColor: '#111318', padding: '1px 4px', borderRadius: '3px' }}>204.168.147.13</code> for both <code style={{ color: '#f59e0b' }}>@</code> and <code style={{ color: '#c4b5fd' }}>www</code>.<br />
+                          1. <strong>Do NOT use CNAME on Cloudflare:</strong> It causes <strong style={{ color: '#ef4444' }}>Error 1014 (CNAME Cross-User Banned)</strong>. Use an <strong>A Record</strong> pointing to your VPS public IP address for both <code style={{ color: '#f59e0b' }}>@</code> and <code style={{ color: '#c4b5fd' }}>www</code>.<br />
                           2. <strong>SSL/TLS Settings:</strong> Set mode to <strong style={{ color: '#f59e0b' }}>Full</strong> (not Full Strict) or set Proxy status to <strong style={{ color: '#c4b5fd' }}>DNS only</strong> (gray cloud) so Traefik can complete Let&apos;s Encrypt validation.
                         </div>
                       </div>

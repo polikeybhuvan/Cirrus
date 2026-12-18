@@ -193,7 +193,7 @@ export class ProjectsService implements OnModuleInit {
   }
 
   private getBaseDomain(): string {
-    return process.env.BASE_DOMAIN || 'khawarahemad.com';
+    return process.env.BASE_DOMAIN || 'yourdomain.com';
   }
 
   private getEnvFilePaths(projectId: string) {
@@ -652,7 +652,7 @@ export class ProjectsService implements OnModuleInit {
       throw new BadRequestException('Invalid hostname format.');
     }
 
-    const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+    const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
     if (hostname.toLowerCase() === baseDomain || hostname.toLowerCase().endsWith(`.${baseDomain}`)) {
       throw new BadRequestException(`Cannot use core platform domain (${baseDomain}) as a custom domain.`);
     }

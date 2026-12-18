@@ -85,7 +85,7 @@ jobs:
               cd '${DEPLOY_PATH}'
               sleep 5
               if docker compose -f docker-compose.prod.yml exec -T backend test -x ./node_modules/.bin/prisma; then
-                docker compose -f docker-compose.prod.yml exec -T backend ./node_modules/.bin/prisma db push --accept-data-loss
+                docker compose -f docker-compose.prod.yml exec -T backend ./node_modules/.bin/prisma db push
               fi
               BACKEND_RUNNING=\$(docker inspect -f '{{.State.Running}}' cirrus-backend)
               FRONTEND_RUNNING=\$(docker inspect -f '{{.State.Running}}' cirrus-frontend)

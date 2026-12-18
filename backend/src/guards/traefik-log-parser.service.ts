@@ -50,7 +50,7 @@ export class TraefikLogParserService implements OnModuleInit, OnModuleDestroy {
       return;
     }
     try {
-      const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+      const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
       const domains = await (this.prisma as any).domain.findMany({
         select: { hostname: true, projectId: true },
       });
@@ -112,7 +112,7 @@ export class TraefikLogParserService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+    const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
     const SYSTEM_SUBDOMAINS = new Set(['cloud', 'api', 'auth', 'admin', 'storage', 'cdn', 'minio-console', 'minio']);
 
     if (host.endsWith(`.${baseDomain}`)) {
@@ -252,7 +252,7 @@ export class TraefikLogParserService implements OnModuleInit, OnModuleDestroy {
     const projectId = await this.resolveProjectId(host);
 
     // Filter out system platform requests (cloud, auth, api, minio) if no projectId was found
-    const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+    const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
     const SYSTEM_SUBDOMAINS = new Set(['cloud', 'api', 'auth', 'admin', 'storage', 'cdn', 'minio-console', 'minio']);
     if (!projectId && host.endsWith(`.${baseDomain}`)) {
       const slug = host.replace(`.${baseDomain}`, '');

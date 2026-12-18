@@ -30,7 +30,7 @@ export class StoragePublicController {
   @Public()
   @Get()
   root(@Req() req: express.Request) {
-    const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+    const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
     return {
       service: 'Cirrus S3-Compatible Object Storage',
       status: 'online',

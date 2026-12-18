@@ -1428,7 +1428,7 @@ export class AppController {
     @Res() res: express.Response,
   ) {
     const isHtml = req.headers?.accept?.includes('text/html') && !req.query.format;
-    const baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
+    const baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
     const fallbackRedirect = `https://cloud.${baseDomain}/`;
 
     const renderHtmlResponse = (ok: boolean, message: string, details?: any) => {

@@ -3,6 +3,8 @@
 # ⚡ Cirrus
 
 **Enterprise-Grade, Open-Source Self-Hosted Cloud Platform**  
+*By Polikey Bhuvan*
+
 *A complete self-hosted alternative to Vercel, Supabase, Railway, and Netlify.*
 
 [![CI & Build Verification](https://github.com/polikeybhuvan/Cirrus/actions/workflows/ci.yml/badge.svg)](https://github.com/polikeybhuvan/Cirrus/actions/workflows/ci.yml)
@@ -55,13 +57,13 @@ curl -fsSL https://raw.githubusercontent.com/polikeybhuvan/Cirrus/main/install.s
 
 ## 🔄 Updating & Maintenance
 
-To update an existing installation to the latest release with **zero downtime and zero data loss**:
+To update an existing installation. The update copies legacy KH Cloud data into Cirrus paths and keeps the original directories as a rollback copy. A brief restart interruption is expected:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/polikeybhuvan/Cirrus/main/update.sh | bash
 ```
 
-*All persistent volumes (`/var/lib/cirrus/`), databases, storage files, and `.env` configuration remain completely intact across updates.*
+Review `.env` before updating. The updater preserves the configuration and existing data. For installations upgraded from KH Cloud, legacy files remain under `/var/lib/kh-cloud/` until you verify Cirrus and remove the old copy yourself.
 
 ---
 

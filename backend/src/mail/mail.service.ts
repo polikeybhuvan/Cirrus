@@ -14,8 +14,8 @@ import * as nodemailer from 'nodemailer';
 @Injectable()
 export class MailService implements OnModuleInit {
   private readonly logger = new Logger(MailService.name);
-  private readonly baseDomain = process.env.BASE_DOMAIN || 'khawarahemad.com';
-  private readonly serverIp = process.env.SERVER_IP || '204.168.147.13';
+  private readonly baseDomain = process.env.BASE_DOMAIN || 'yourdomain.com';
+  private readonly serverIp = process.env.SERVER_IP || 'your VPS public IP';
 
   constructor(private prisma: PrismaService) {}
 
@@ -38,7 +38,7 @@ export class MailService implements OnModuleInit {
           "dkimPublicKey" TEXT NOT NULL,
           "spfRecord" TEXT NOT NULL,
           "dmarcRecord" TEXT NOT NULL,
-          "mxRecord" TEXT NOT NULL DEFAULT 'mail.khawarahemad.com',
+          "mxRecord" TEXT NOT NULL DEFAULT 'mail.yourdomain.com',
           "status" TEXT NOT NULL DEFAULT 'PENDING_DNS',
           "spfVerified" BOOLEAN NOT NULL DEFAULT 0,
           "dkimVerified" BOOLEAN NOT NULL DEFAULT 0,
