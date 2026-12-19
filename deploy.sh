@@ -9,18 +9,7 @@ echo "=== [1/5] Updating VPS System Packages ==="
 git pull
 sudo apt-get update -y
 
-# Check if Docker is installed
-if ! [ -x "$(command -v docker)" ]; then
-  echo "=== Docker not found. Installing Docker Engine ==="
-  sudo apt-get install -y apt-transport-https ca-certificates curl gnupg lsb-release
-  sudo mkdir -p /etc/apt/keyrings
-  curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
-  echo \
-    "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
-    $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-  sudo apt-get update -y
-  sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin
-fi
+sudo bash ./scripts/install-docker.sh
 
 echo "=== [2/5] Provisioning Persistent Volume Directories ==="
 sudo mkdir -p /var/lib/cirrus/traefik-acme
@@ -30,13 +19,9 @@ sudo mkdir -p /var/lib/cirrus/db
 sudo mkdir -p /var/lib/cirrus/storage-mock
 sudo mkdir -p /var/lib/cirrus/postgres
 
-# Ensure firewall allows incoming PostgreSQL traffic
-sudo ufw allow 5432/tcp 2>/dev/null || true
-
-# Ensure correct permissions
-sudo chmod -R 777 /var/lib/cirrus/
-sudo touch /var/lib/cirrus/traefik-acme/acme.json
-sudo chmod 600 /var/lib/cirrus/traefik-acme/acme.json
+# Create private data directories with the service-specific ownership required
+# by the production Compose stack. Database ports stay private on its network.
+sudo bash ./scripts/prepare-volumes.sh
 
 echo "=== [3/5] Building & Launching Containers with BuildKit ==="
 export DOCKER_BUILDKIT=1

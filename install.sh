@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 
 # ==============================================================================
-#  ⚡ Cirrus — The Modern Open-Source Self-Hosted Cloud Platform
-#  Interactive Guided Installation Wizard for Beginners & Production Servers
+#  Cirrus — interactive installer for a self-hosted server
 # ==============================================================================
 
 set -eo pipefail
@@ -27,8 +26,7 @@ print_banner() {
   echo "██║  ██╗██║  ██║██╗╚██████╗███████╗╚██████╔╝╚██████╔╝██████╔╝"
   echo "╚═╝  ╚═╝╚═╝  ╚═╝╚═╝ ╚═════╝╚══════╝ ╚═════╝  ╚═════╝ ╚═════╝ "
   echo -e "${NC}"
-  echo -e "${BOLD}Enterprise-Grade Self-Hosted Cloud Platform${NC}"
-  echo -e "${DIM}Alternative to Vercel, Supabase, Railway & Netlify${NC}"
+  echo -e "${BOLD}Self-hosted cloud platform${NC}"
   echo "------------------------------------------------------------------"
   echo ""
 }
@@ -52,22 +50,33 @@ fi
 
 # Step 2: Install Docker Engine and Compose Plugin
 echo -e "${CYAN}==> [2/6] Checking Docker Engine & Compose Plugin...${NC}"
-if ! command -v docker &> /dev/null; then
-  echo -e "    ${YELLOW}Docker not found. Installing Docker Engine...${NC}"
-  if command -v apt-get &> /dev/null; then
-    $SUDO_CMD apt-get update -y
-    $SUDO_CMD apt-get install -y apt-transport-https ca-certificates curl gnupg lsb-release git
-    $SUDO_CMD mkdir -p /etc/apt/keyrings
-    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | $SUDO_CMD gpg --dearmor -o /etc/apt/keyrings/docker.gpg --yes
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | $SUDO_CMD tee /etc/apt/sources.list.d/docker.list > /dev/null
-    $SUDO_CMD apt-get update -y
-    $SUDO_CMD apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin
-  else
-    curl -fsSL https://get.docker.com | $SUDO_CMD sh
+if ! command -v docker &> /dev/null || ! docker compose version >/dev/null 2>&1; then
+  if ! command -v apt-get >/dev/null 2>&1; then
+    echo -e "${RED}Error: Automatic Docker installation currently supports Ubuntu/Debian (apt). Install Docker Engine and Compose manually.${NC}"
+    exit 1
   fi
-  echo -e "    ${GREEN}✓ Docker Engine successfully installed!${NC}"
+  . /etc/os-release
+  case "${ID:-}" in
+    ubuntu|debian) ;;
+    *) echo -e "${RED}Error: Unsupported Linux distribution '${ID:-unknown}'. Use Ubuntu or Debian.${NC}"; exit 1 ;;
+  esac
+  $SUDO_CMD apt-get update -y
+  $SUDO_CMD apt-get install -y ca-certificates curl gnupg git
+  $SUDO_CMD install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL "https://download.docker.com/linux/${ID}/gpg" | $SUDO_CMD gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+  $SUDO_CMD chmod a+r /etc/apt/keyrings/docker.gpg
+  printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/%s %s stable\n' \
+    "$(dpkg --print-architecture)" "$ID" "${VERSION_CODENAME:?Missing distro release codename}" \
+    | $SUDO_CMD tee /etc/apt/sources.list.d/docker.list >/dev/null
+  $SUDO_CMD apt-get update -y
+  $SUDO_CMD apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  echo -e "    ${GREEN}✓ Docker Engine and Compose installed!${NC}"
 else
   echo -e "    ${GREEN}✓ Docker Engine detected: $(docker --version)${NC}"
+fi
+if ! command -v git >/dev/null 2>&1; then
+  echo -e "${RED}Error: Git is required. Install Git and rerun the installer.${NC}"
+  exit 1
 fi
 
 # Step 3: Clone or Update Project Repository
@@ -87,6 +96,9 @@ fi
 # Attach terminal for interactive inputs when piped via curl | bash
 if [ -c /dev/tty ]; then
   exec < /dev/tty
+elif [ ! -t 0 ]; then
+  echo -e "${RED}Error: This installer needs an interactive terminal. Run it from a shell, not an unattended pipeline.${NC}"
+  exit 1
 fi
 
 # Step 4: Interactive Credentials & Domain Configuration Wizard
@@ -118,13 +130,27 @@ GOOGLE_CLIENT_ID=""
 GOOGLE_CLIENT_SECRET=""
 if [[ "$SETUP_GOOGLE" =~ ^[Yy]$ ]]; then
   read -r -p "   Google Client ID: " GOOGLE_CLIENT_ID
-  read -r -p "   Google Client Secret: " GOOGLE_CLIENT_SECRET
+  read -r -s -p "   Google Client Secret: " GOOGLE_CLIENT_SECRET
+  echo ""
+fi
+
+echo ""
+
+# 4.3 GitHub OAuth (Optional)
+echo -e "${BOLD}3. GitHub OAuth Configuration (for Dashboard Sign-in)${NC}"
+read -r -p "   Do you have GitHub OAuth credentials ready? [y/N]: " SETUP_GITHUB_OAUTH
+GITHUB_CLIENT_ID=""
+GITHUB_CLIENT_SECRET=""
+if [[ "$SETUP_GITHUB_OAUTH" =~ ^[Yy]$ ]]; then
+  read -r -p "   GitHub OAuth Client ID: " GITHUB_CLIENT_ID
+  read -r -s -p "   GitHub OAuth Client Secret: " GITHUB_CLIENT_SECRET
+  echo ""
 fi
 
 echo ""
 
 # 4.3 GitHub App GitOps (Optional)
-echo -e "${BOLD}3. GitHub App Integration (for Automated GitOps Deployments)${NC}"
+echo -e "${BOLD}4. GitHub App Integration (for Automated GitOps Deployments)${NC}"
 echo -e "${DIM}Allows continuous auto-deployments when pushing code to GitHub (can be configured later).${NC}"
 read -r -p "   Do you have a GitHub App ready? [y/N]: " SETUP_GITHUB
 GITHUB_APP_ID=""
@@ -138,8 +164,10 @@ if [[ "$SETUP_GITHUB" =~ ^[Yy]$ ]]; then
   read -r -p "   GitHub App ID: " GITHUB_APP_ID
   read -r -p "   GitHub App Slug / Name: " GITHUB_APP_SLUG
   read -r -p "   GitHub App Client ID: " GITHUB_APP_CLIENT_ID
-  read -r -p "   GitHub App Client Secret: " GITHUB_APP_CLIENT_SECRET
-  read -r -p "   GitHub App Webhook Secret: " GITHUB_APP_WEBHOOK_SECRET
+  read -r -s -p "   GitHub App Client Secret: " GITHUB_APP_CLIENT_SECRET
+  echo ""
+  read -r -s -p "   GitHub App Webhook Secret: " GITHUB_APP_WEBHOOK_SECRET
+  echo ""
   
   echo -e "${DIM}Provide the path to your downloaded GitHub Private Key (.pem file) or paste it:${NC}"
   read -r -p "   Private Key .pem file path (e.g. /root/my-app.private-key.pem) or [Enter to skip]: " PEM_PATH
@@ -168,13 +196,15 @@ JWT_SECRET=$(openssl rand -hex 32)
 ADMIN_PASSWORD=$(openssl rand -hex 32)
 STORAGE_SECRET_KEY=$(openssl rand -hex 32)
 
-read -r -p "   Custom Admin API Key [Enter to auto-generate secure key]: " CUSTOM_ADMIN_KEY
+read -r -s -p "   Custom Admin API Key [Enter to auto-generate secure key]: " CUSTOM_ADMIN_KEY
+echo ""
 ADMIN_API_KEY="${CUSTOM_ADMIN_KEY:-$GEN_ADMIN_KEY}"
 
 echo -e "${DIM}This email will automatically be granted the PLATFORM ADMIN role upon signup/login.${NC}"
 read -r -p "   Platform Admin Email (e.g. admin@yourdomain.com): " PLATFORM_ADMIN_EMAIL
 
-read -r -p "   MinIO S3 Root Password [Enter to auto-generate secure password]: " CUSTOM_MINIO_PWD
+read -r -s -p "   MinIO S3 Root Password [Enter to auto-generate secure password]: " CUSTOM_MINIO_PWD
+echo ""
 MINIO_ROOT_PASSWORD="${CUSTOM_MINIO_PWD:-$GEN_MINIO_PWD}"
 MINIO_ROOT_USER="cirrusroot"
 BACKUP_ENCRYPTION_KEY="${BACKUP_ENCRYPTION_KEY:-$GEN_BACKUP_KEY}"
@@ -221,6 +251,8 @@ STORAGE_SECRET_KEY=${STORAGE_SECRET_KEY}
 # Google OAuth (Dashboard Sign-in)
 GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
 GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
+GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
 
 # GitHub App (GitOps Auto-Deployments)
 GITHUB_APP_ID=${GITHUB_APP_ID}
@@ -243,6 +275,7 @@ DDOS_ALERT_DISCORD_WEBHOOK=
 NEXT_PUBLIC_BASE_DOMAIN=${BASE_DOMAIN}
 NEXT_PUBLIC_API_URL=https://api.${BASE_DOMAIN}
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+NEXT_PUBLIC_GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
 EOF
 
 $SUDO_CMD chmod 600 .env
@@ -251,25 +284,7 @@ fi
 # Step 5: Migrate old data paths and provision storage volumes
 echo -e "${CYAN}==> [5/6] Migrating Data & Initializing Persistent Volumes...${NC}"
 if [ -f ./migrate-legacy.sh ]; then $SUDO_CMD bash ./migrate-legacy.sh; fi
-$SUDO_CMD mkdir -p /var/lib/cirrus/traefik-acme
-$SUDO_CMD mkdir -p /var/lib/cirrus/redis
-$SUDO_CMD mkdir -p /var/lib/cirrus/postgres
-$SUDO_CMD mkdir -p /var/lib/cirrus/mysql
-$SUDO_CMD mkdir -p /var/lib/cirrus/minio
-$SUDO_CMD mkdir -p /var/lib/cirrus/db
-$SUDO_CMD mkdir -p /var/lib/cirrus/storage-mock
-$SUDO_CMD mkdir -p /var/log/cirrus
-
-$SUDO_CMD chmod 755 /var/lib/cirrus
-$SUDO_CMD chmod 700 /var/lib/cirrus/postgres /var/lib/cirrus/mysql /var/lib/cirrus/mongodb /var/lib/cirrus/redis /var/lib/cirrus/minio /var/lib/cirrus/db /var/lib/cirrus/storage-mock /var/lib/cirrus/traefik-acme
-$SUDO_CMD chmod 700 /var/log/cirrus
-$SUDO_CMD chown -R 70:70 /var/lib/cirrus/postgres
-$SUDO_CMD chown -R 999:999 /var/lib/cirrus/mysql /var/lib/cirrus/mongodb
-$SUDO_CMD chown -R 999:1000 /var/lib/cirrus/redis
-$SUDO_CMD chown -R 65532:65532 /var/lib/cirrus/minio 2>/dev/null || true
-$SUDO_CMD chown -R root:root /var/lib/cirrus/traefik-acme /var/log/cirrus
-$SUDO_CMD touch /var/lib/cirrus/traefik-acme/acme.json
-$SUDO_CMD chmod 600 /var/lib/cirrus/traefik-acme/acme.json
+$SUDO_CMD bash ./scripts/prepare-volumes.sh
 
 # Step 6: Build and Launch Containers
 echo -e "${CYAN}==> [6/6] Launching Cirrus Cluster (Fast GHCR Pull & Launch)...${NC}"
@@ -291,8 +306,7 @@ echo -e "${GREEN}===============================================================
 echo ""
 echo -e "${BOLD}Server Public IP:${NC}       ${CYAN}${SERVER_IP}${NC}"
 echo -e "${BOLD}Configured Root Domain:${NC} ${CYAN}${BASE_DOMAIN}${NC}"
-echo -e "${BOLD}Admin API Key:${NC}          ${YELLOW}${ADMIN_API_KEY}${NC}"
-echo -e "${BOLD}MinIO S3 Password:${NC}      ${YELLOW}${MINIO_ROOT_PASSWORD}${NC}"
+echo -e "${BOLD}Credentials:${NC}             Stored in ${INSTALL_DIR}/.env with mode 600. Do not share this file."
 echo ""
 echo -e "${YELLOW}👉 Make sure your DNS A-Records point to ${SERVER_IP}:${NC}"
 echo "   • Type A:  @ (Apex)     ->  ${SERVER_IP}  (DNS Only)"

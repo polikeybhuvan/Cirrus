@@ -29,6 +29,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# Local encrypted snapshots can contain sensitive platform data
+backups/
+
 # System Files
 .DS_Store
 Thumbs.db

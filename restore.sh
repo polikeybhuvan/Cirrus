@@ -6,6 +6,7 @@
 # ==============================================================================
 
 set -eo pipefail
+umask 077
 
 BOLD='\033[1m'
 GREEN='\033[0;32m'
@@ -47,23 +48,33 @@ fi
 # Attach terminal for interactive inputs when piped via curl | bash
 if [ -c /dev/tty ]; then
   exec < /dev/tty
+elif [ ! -t 0 ]; then
+  echo -e "${RED}Error: Restore needs an interactive terminal.${NC}"
+  exit 1
 fi
 
 # Step 1: Ensure Docker Engine is installed
 echo -e "${CYAN}==> [1/6] Checking Docker Engine & Environment...${NC}"
-if ! command -v docker &> /dev/null; then
-  echo -e "    ${YELLOW}Docker not found. Installing Docker Engine...${NC}"
-  if command -v apt-get &> /dev/null; then
-    $SUDO_CMD apt-get update -y
-    $SUDO_CMD apt-get install -y apt-transport-https ca-certificates curl gnupg lsb-release git tar openssl
-    $SUDO_CMD mkdir -p /etc/apt/keyrings
-    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | $SUDO_CMD gpg --dearmor -o /etc/apt/keyrings/docker.gpg --yes
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | $SUDO_CMD tee /etc/apt/sources.list.d/docker.list > /dev/null
-    $SUDO_CMD apt-get update -y
-    $SUDO_CMD apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin
-  else
-    curl -fsSL https://get.docker.com | $SUDO_CMD sh
+if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
+  if ! command -v apt-get >/dev/null 2>&1; then
+    echo -e "${RED}Error: Automatic Docker installation currently supports Ubuntu/Debian (apt). Install Docker Engine and Compose manually.${NC}"
+    exit 1
   fi
+  . /etc/os-release
+  case "${ID:-}" in
+    ubuntu|debian) ;;
+    *) echo -e "${RED}Error: Unsupported Linux distribution '${ID:-unknown}'. Use Ubuntu or Debian.${NC}"; exit 1 ;;
+  esac
+  $SUDO_CMD apt-get update -y
+  $SUDO_CMD apt-get install -y ca-certificates curl gnupg git tar openssl
+  $SUDO_CMD install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL "https://download.docker.com/linux/${ID}/gpg" | $SUDO_CMD gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+  $SUDO_CMD chmod a+r /etc/apt/keyrings/docker.gpg
+  printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/%s %s stable\n' \
+    "$(dpkg --print-architecture)" "$ID" "${VERSION_CODENAME:?Missing distro release codename}" \
+    | $SUDO_CMD tee /etc/apt/sources.list.d/docker.list >/dev/null
+  $SUDO_CMD apt-get update -y
+  $SUDO_CMD apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
   echo -e "    ${GREEN}✓ Docker Engine installed!${NC}"
 else
   echo -e "    ${GREEN}✓ Docker Engine detected: $(docker --version)${NC}"
@@ -79,8 +90,7 @@ echo "   4) 🌐 Direct Download URL"
 echo ""
 
 read -r -p "Enter selection [1-4]: " BACKUP_SOURCE_CHOICE
-TEMP_RESTORE_DIR="/tmp/cirrus-restore-$(date +%s)"
-$SUDO_CMD mkdir -p "$TEMP_RESTORE_DIR"
+TEMP_RESTORE_DIR="$(mktemp -d -p /tmp cirrus-restore.XXXXXXXX)"
 DOWNLOADED_ARCHIVE="${TEMP_RESTORE_DIR}/backup.enc.tar.gz"
 
 case "$BACKUP_SOURCE_CHOICE" in
@@ -88,7 +98,8 @@ case "$BACKUP_SOURCE_CHOICE" in
     echo ""
     echo -e "${BOLD}GitHub Private Backup Repository Configuration${NC}"
     read -r -p "   GitHub Repository (e.g. username/my-backups): " GH_REPO
-    read -r -p "   GitHub Personal Access Token (PAT): " GH_TOKEN
+    read -r -s -p "   GitHub Personal Access Token (PAT): " GH_TOKEN
+    echo ""
 
     echo -e "    Fetching latest backup release from GitHub..."
     RELEASES_JSON=$(curl -s -H "Authorization: token ${GH_TOKEN}" "https://api.github.com/repos/${GH_REPO}/releases")
@@ -109,7 +120,8 @@ case "$BACKUP_SOURCE_CHOICE" in
     read -r -p "   S3 Endpoint (e.g. https://<account_id>.r2.cloudflarestorage.com): " S3_ENDPOINT
     read -r -p "   S3 Bucket Name: " S3_BUCKET
     read -r -p "   S3 Access Key: " S3_KEY
-    read -r -p "   S3 Secret Key: " S3_SECRET
+    read -r -s -p "   S3 Secret Key: " S3_SECRET
+    echo ""
     read -r -p "   Snapshot File Key [latest or backups/cirrus-backup-*.enc.tar.gz]: " S3_KEY_PATH
 
     if command -v aws &>/dev/null; then
@@ -133,7 +145,8 @@ case "$BACKUP_SOURCE_CHOICE" in
 
   4)
     echo ""
-    read -r -p "Enter direct download URL for backup archive: " DIRECT_URL
+    read -r -s -p "Enter direct download URL for backup archive: " DIRECT_URL
+    echo ""
     echo -e "    Downloading backup archive from URL..."
     curl -fsSL "$DIRECT_URL" -o "$DOWNLOADED_ARCHIVE"
     ;;
@@ -154,11 +167,12 @@ echo ""
 echo -e "${CYAN}==> [3/6] Decrypting Backup Snapshot...${NC}"
 read -r -s -p "Enter Master Backup Encryption Key: " USER_KEY
 echo ""
+export USER_KEY
 
 UNPACKED_DIR="${TEMP_RESTORE_DIR}/unpacked"
 $SUDO_CMD mkdir -p "$UNPACKED_DIR"
 
-if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass "pass:${USER_KEY}" -in "$DOWNLOADED_ARCHIVE" | $SUDO_CMD tar -xzf - -C "$UNPACKED_DIR"; then
+if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:USER_KEY -in "$DOWNLOADED_ARCHIVE" | $SUDO_CMD tar -xzf - -C "$UNPACKED_DIR"; then
   echo -e "${RED}❌ Decryption failed! The encryption key provided is incorrect or the archive is corrupted.${NC}"
   $SUDO_CMD rm -rf "$TEMP_RESTORE_DIR"
   exit 1
@@ -180,11 +194,7 @@ fi
 
 # Step 5: Restore Volumes and Database Data
 echo -e "${CYAN}==> [5/6] Restoring Persistent Volumes, Databases & SSL Certificates...${NC}"
-$SUDO_CMD mkdir -p /var/lib/cirrus/traefik-acme
-$SUDO_CMD mkdir -p /var/lib/cirrus/redis
-$SUDO_CMD mkdir -p /var/lib/cirrus/minio
-$SUDO_CMD mkdir -p /var/lib/cirrus/db
-$SUDO_CMD mkdir -p /var/lib/cirrus/storage-mock
+$SUDO_CMD bash ./scripts/prepare-volumes.sh
 $SUDO_CMD mkdir -p /var/log/cirrus
 
 # Restore Database
@@ -196,6 +206,7 @@ fi
 # Restore MinIO Object Storage
 if [ -d "${UNPACKED_DIR}/minio" ]; then
   $SUDO_CMD cp -r "${UNPACKED_DIR}/minio/"* /var/lib/cirrus/minio/ 2>/dev/null || true
+  $SUDO_CMD chown -R 65532:65532 /var/lib/cirrus/minio
   echo -e "    ${GREEN}✓ MinIO Object Storage files restored.${NC}"
 fi
 
@@ -216,10 +227,14 @@ if [ -f "${UNPACKED_DIR}/.env" ]; then
   echo -e "    ${GREEN}✓ Platform environment secrets restored.${NC}"
 fi
 
-$SUDO_CMD chmod -R 777 /var/lib/cirrus/
-if [ -f /var/lib/cirrus/traefik-acme/acme.json ]; then
-  $SUDO_CMD chmod 600 /var/lib/cirrus/traefik-acme/acme.json
+if [ -d "${UNPACKED_DIR}/db" ]; then
+  $SUDO_CMD chown -R root:root /var/lib/cirrus/db
 fi
+if [ -d "${UNPACKED_DIR}/storage-mock" ]; then
+  $SUDO_CMD chown -R root:root /var/lib/cirrus/storage-mock
+fi
+
+$SUDO_CMD bash ./scripts/prepare-volumes.sh
 
 # Clean up temp restore files
 $SUDO_CMD rm -rf "$TEMP_RESTORE_DIR"

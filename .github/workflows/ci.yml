@@ -19,6 +19,12 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7
 
+      - name: Check Installer and Maintenance Script Syntax
+        run: |
+          for script in ../*.sh ../scripts/*.sh; do
+            bash -n "$script"
+          done
+
       - name: Setup Node.js 22
         uses: actions/setup-node@v6
         with:

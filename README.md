@@ -2,10 +2,10 @@
 
 # ⚡ Cirrus
 
-**Enterprise-Grade, Open-Source Self-Hosted Cloud Platform**  
+**Open-source, self-hosted cloud deployment platform**
 *By Polikey Bhuvan*
 
-*A complete self-hosted alternative to Vercel, Supabase, Railway, and Netlify.*
+*A developer-focused control plane for self-hosted web app deployments.*
 
 [![CI & Build Verification](https://github.com/polikeybhuvan/Cirrus/actions/workflows/ci.yml/badge.svg)](https://github.com/polikeybhuvan/Cirrus/actions/workflows/ci.yml)
 [![Docker GHCR Backend](https://img.shields.io/badge/GHCR-Backend_Image-blue?logo=docker&logoColor=white)](https://github.com/polikeybhuvan/Cirrus/pkgs/container/cirrus-backend)
@@ -31,9 +31,9 @@
 
 ## 📌 Overview
 
-**Cirrus** is a modern, full-stack cloud platform designed for developers, teams, and organizations who want the developer experience of **Vercel**, the database & storage capabilities of **Supabase**, and the infrastructure flexibility of **Railway**—hosted entirely on their own infrastructure with **zero vendor lock-in**.
+**Cirrus** is an early-stage, self-hosted control plane for deploying web apps and experimenting with cloud services. It combines a Next.js dashboard, a NestJS API, Docker-based app builds, Traefik routing, and local service containers. It is maintained as an open-source portfolio project and is still under active development; evaluate features against the current code and deployment environment before using it in production.
 
-Deploy full-stack applications with automatic GitOps CI/CD, managed databases (PostgreSQL, MySQL, Redis, MongoDB), S3-compatible object storage, sandboxed V8 edge functions, built-in transactional email, a tenant-isolated NVIDIA NIM AI Deploy Assistant, and multi-tier DDoS protection under your own custom domains with zero vendor lock-in.
+The local demo and deployment path are verified with a public Express application. OAuth providers, GitHub App automation, AI integrations, mail delivery, custom domains, and public hosting each require provider configuration and separate validation.
 
 ---
 
@@ -55,11 +55,13 @@ Google/GitHub sign-in, GitHub App deployments, NVIDIA AI features, and outbound 
 
 ## ⚡ Quickstart: 1-Command Installation
 
-Deploy a complete, production-ready Cirrus cluster on any Ubuntu/Debian VPS in under 3 minutes:
+Run the guided installer on a Linux server you control:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/polikeybhuvan/Cirrus/main/install.sh | bash
 ```
+
+The installer expects an interactive shell, a public server, a domain whose DNS points to that server, and inbound ports 80 and 443. It can install Docker, generate credentials, create persistent directories, and start the Compose stack. **This does not provide free hosting**; the server and domain may have costs, and certificate issuance depends on working DNS and network access.
 
 > **What the installer automates:**
 > 1. Detects OS and installs Docker Engine & Docker Compose (if missing).
@@ -116,10 +118,10 @@ flowchart TD
 ## 🚀 Features & Capabilities
 
 ### 1. 🌐 Web App Hosting & Automated GitOps CI/CD
-- **Native GitHub App Integration**: Selectively grant repository permissions without exposing account-wide tokens.
-- **Automated Docker BuildKit Pipeline**: Push commits to your default branch to trigger automated container builds with isolated port allocation and zero-downtime rolling updates.
+- **GitHub App Integration**: Grant repository permissions for imports and GitOps webhooks without using account-wide tokens.
+- **Docker BuildKit Pipeline**: Build and run web apps from configured GitHub repositories.
 - **Automatic SSL & Custom 404 Fallback**: Automated Let's Encrypt TLS certificate generation and renewal for all apex domains and custom subdomains, plus a Traefik catch-all router (`frontend-catchall`) serving a branded 404 page for non-existent or stopped project subdomains.
-- **Secure Environment Injection**: Build-time `.env` synthesis for static client apps (Next.js, Vite, React) and runtime Docker `--env-file` isolation with instant one-click redeploy triggers.
+- **Environment Injection**: Build-time environment synthesis for static client apps and runtime Docker environment files, with redeploy controls.
 
 ### 2. 🗃️ Managed Databases (PostgreSQL, MySQL, Redis, MongoDB)
 - **One-Click Provisioning**: Spin up isolated PostgreSQL (`5432`), MySQL (`3306`), Redis (`6379`), and MongoDB 7 (`27017`) instances with auto-synced credentials.
@@ -138,32 +140,32 @@ flowchart TD
 - **Standard S3 Protocol Compatibility**: Works out-of-the-box with AWS SDK v3, `boto3`, MinIO Client (`mc`), and standard HTTP clients.
 
 ### 4. ⚡ Serverless Edge Functions
-- **Zero-Latency Compute**: Sub-millisecond cold starts powered by an isolated Node.js VM context.
+- **Isolated Function Runtime**: Invoke JavaScript functions in a Node.js VM context. Runtime isolation and performance need workload-specific evaluation.
 - **Pre-Bound Global Utilities**: Sandbox environment includes `req`, `env`, `storage` (S3 helpers), `db` (query runner), and `fetch`.
 - **Flexible Invocations**: Call edge functions publicly or restrict access via Team API keys.
 
 ### 5. 👥 Multi-Tenant Team System, RBAC & Admin Approval
-- **Admin-Approved Access & Anti-Fake Signup**: Every new email/OAuth account requires explicit admin approval (`isApproved`) before logging in, deploying, or creating resources, with disposable/fake email domain blocking and email format validation.
+- **Admin-Approved Access**: New email/OAuth accounts require approval before accessing team resources.
 - **Isolated Team Namespaces**: Multi-tenant architecture prevents naming collisions across teams.
 - **Role-Based Access Control (RBAC)**: Enforces `OWNER`, `ADMIN`, `DEVELOPER`, and `VIEWER` permission hierarchies.
 - **Team Invitations**: Manage team growth with secure email invites and role pre-assignment.
 - **Scoped API Tokens**: Granular `anon` (client-safe) and `service_role` (elevated admin) tokens.
 
-### 6. 🛡️ Two-Tier DDoS Protection & Hardened Security
+### 6. 🛡️ Rate Limiting & Security Controls
 - **Edge Layer Protection**: Traefik network rate-limiting intercepts and throttles traffic before it reaches application processes.
 - **Application Layer Sliding-Window**: Redis-backed token bucket algorithm in NestJS handles granular route rate-limiting.
 - **Intelligent Auto-Ban Engine**: Automatically isolates abusive IP addresses with configurable TTL durations.
 - **Defense-in-Depth Hardening**: Path-traversal guards on `StorageService` and `rootDirectory`, HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Strict-Transport-Security`, `Referrer-Policy`, `x-powered-by` disabled), and clean CORS rejection.
 ### 7. 🛡️ Automated Disaster Recovery & Encrypted Remote Backups
-- **AES-256-CBC PBKDF2 Encryption**: Complete snapshots bundling SQLite DB, MinIO object storage files, SSL certificates (`acme.json`), and platform configuration (`.env`).
-- **Automated Remote Sync**: Daily or on-demand push to a **Private GitHub Backup Repository** (via GitHub Releases API) or **Remote S3 / Cloudflare R2 / AWS S3**.
-- **1-Command VPS Restore**: Restore your entire cloud onto a brand-new VPS with zero data loss in under 3 minutes:
+- **AES-256-CBC PBKDF2 Encryption**: Snapshots include the platform SQLite database, MinIO files, SSL certificates (`acme.json`), and platform configuration (`.env`). They do not currently include PostgreSQL/MySQL/MongoDB/Redis data volumes, deployed app images/containers, or all app build files; keep independent backups for those resources.
+- **Remote Sync**: Upload on demand to a **Private GitHub Backup Repository** (via GitHub Releases API) or **Remote S3 / Cloudflare R2 / AWS S3**. Use the host's scheduler if recurring backups are needed.
+- **VPS Restore Script**: Restore the components included in a Cirrus snapshot onto a replacement VPS:
   ```bash
   curl -fsSL https://raw.githubusercontent.com/polikeybhuvan/Cirrus/main/restore.sh | bash
   ```
 
 ### 8. ✉️ Built-In Transactional Mail Delivery System (Resend/SendGrid Alternative)
-- **Unlimited Email Sending**: Send transactional emails directly from your hosted web apps, background workers, or external services without third-party fees.
+- **SMTP and Mail API**: Send transactional messages from hosted web apps or external services. Actual delivery depends on server reputation, provider limits, and network policy.
 - **Custom Sending Domains**: Add your domains with automatic 2048-bit RSA DKIM keypair generation, live DNS verification (SPF, DKIM, DMARC, MX), and one-click copyable DNS records.
 - **Drop-in Resend-Compatible REST API**: Full compatibility with `POST /api/v1/emails` and `POST /api/mail/send` using `Authorization: Bearer kh_mail_live_...`.
 - **Embedded RFC-Compliant SMTP Server**: Standard SMTP submission on port `25` and `587` with Mail API Key authentication.
@@ -190,7 +192,7 @@ flowchart TD
   ```bash
   cd backend && npx prisma generate && npm test
   ```
-  Covers **10 test suites (89 tests)** across Auth/Login/Approval/RBAC, Projects/Deploy/Webhooks, Databases (PostgreSQL/MySQL/Redis/MongoDB), Edge Functions, S3 Storage, Mail, Plan Limits, DDoS Guard, Credential Rotation, Networking/Proxy drivers, and AI Assistant isolation & guardrails.
+  Covers **10 test suites (92 tests)** across authentication and RBAC, projects and deployments, database integrations, edge functions, S3 storage, mail, plan limits, DDoS guard, networking, and AI assistant guardrails.
 - **Automated CI & Dependabot**: GitHub Actions (`.github/workflows/ci.yml`) runs Jest unit tests, NestJS/Next.js builds, and Docker image verification on every PR and push, while `.github/dependabot.yml` manages grouped weekly dependency updates.
 
 ---
@@ -208,13 +210,13 @@ The wizard will:
 1. Automatically install Docker & Compose.
 2. Fetch your encrypted snapshot from your **Private GitHub Repo**, **Cloudflare R2/S3**, or a local file.
 3. Prompt for your `BACKUP_ENCRYPTION_KEY` to decrypt the snapshot.
-4. Restore all databases, MinIO files, SSL certificates, and `.env`.
+4. Restore the backed-up SQLite database, MinIO files, SSL certificates, and `.env`.
 5. Pull pre-built GHCR images and launch the cluster!
 
 ### Option 2: CLI On-Demand Snapshot
 To create an encrypted snapshot from the command line on your active server:
 ```bash
-./backup.sh
+sudo ./backup.sh
 ```
 
 ---

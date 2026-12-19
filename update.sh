@@ -58,19 +58,7 @@ if [ -f ./migrate-legacy.sh ]; then $SUDO_CMD bash ./migrate-legacy.sh; fi
 
 # Step 2: Ensure persistent volume directories exist
 echo -e "${CYAN}==> [2/4] Verifying Storage & Volume Permissions...${NC}"
-$SUDO_CMD mkdir -p /var/lib/cirrus/traefik-acme
-$SUDO_CMD mkdir -p /var/lib/cirrus/redis
-$SUDO_CMD mkdir -p /var/lib/cirrus/postgres
-$SUDO_CMD mkdir -p /var/lib/cirrus/mysql
-$SUDO_CMD mkdir -p /var/lib/cirrus/minio
-$SUDO_CMD mkdir -p /var/lib/cirrus/db
-$SUDO_CMD mkdir -p /var/lib/cirrus/storage-mock
-$SUDO_CMD mkdir -p /var/log/cirrus
-$SUDO_CMD chmod -R 777 /var/lib/cirrus/
-$SUDO_CMD chown -R 65532:65532 /var/lib/cirrus/minio 2>/dev/null || true
-if [ -f /var/lib/cirrus/traefik-acme/acme.json ]; then
-  $SUDO_CMD chmod 600 /var/lib/cirrus/traefik-acme/acme.json
-fi
+$SUDO_CMD bash ./scripts/prepare-volumes.sh
 
 # Step 3: Rebuild and restart containers with BuildKit
 echo -e "${CYAN}==> [3/4] Pulling Pre-Built Images & Restarting Services (Rolling Update)...${NC}"

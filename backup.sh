@@ -7,6 +7,7 @@
 # ==============================================================================
 
 set -eo pipefail
+umask 077
 
 BOLD='\033[1m'
 GREEN='\033[0;32m'
@@ -41,14 +42,13 @@ TEMP_BACKUP_DIR="/tmp/${BACKUP_NAME}"
 OUTPUT_DIR="${INSTALL_DIR}/backups"
 
 echo -e "${CYAN}==> [1/4] Preparing Snapshot Directories...${NC}"
-$SUDO_CMD mkdir -p "$TEMP_BACKUP_DIR"
-$SUDO_CMD mkdir -p "$OUTPUT_DIR"
+$SUDO_CMD install -d -o "$(id -u)" -g "$(id -g)" -m 0700 "$TEMP_BACKUP_DIR" "$OUTPUT_DIR"
 
-# Ensure master backup encryption key is set
+# Backups must use a stable, explicitly configured key so they remain
+# recoverable. Never derive a backup key from another credential or print it.
 if [ -z "$BACKUP_ENCRYPTION_KEY" ]; then
-  # Fallback to ADMIN_API_KEY or generate a default
-  BACKUP_ENCRYPTION_KEY="${ADMIN_API_KEY:-$(openssl rand -hex 32)}"
-  echo -e "    ${YELLOW}Notice: Using derived key for snapshot encryption.${NC}"
+  echo -e "${RED}Error: Set BACKUP_ENCRYPTION_KEY in .env before creating backups.${NC}"
+  exit 1
 fi
 
 # Step 1: Copy System Database (SQLite / Prisma) safely
@@ -97,7 +97,7 @@ echo -e "${CYAN}==> [3/4] Compressing & Encrypting Snapshot (AES-256)...${NC}"
 ARCHIVE_PATH="${OUTPUT_DIR}/${BACKUP_NAME}.enc.tar.gz"
 
 $SUDO_CMD tar -czf - -C "$TEMP_BACKUP_DIR" . | \
-  openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -pass "pass:${BACKUP_ENCRYPTION_KEY}" -out "$ARCHIVE_PATH"
+  openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -pass env:BACKUP_ENCRYPTION_KEY -out "$ARCHIVE_PATH"
 
 # Cleanup temporary plain directory
 $SUDO_CMD rm -rf "$TEMP_BACKUP_DIR"
@@ -154,7 +154,7 @@ echo -e "${GREEN} 🛡️ ENCRYPTED BACKUP COMPLETED SUCCESSFULLY!${NC}"
 echo -e "${GREEN}==================================================================${NC}"
 echo -e "${BOLD}Snapshot Archive:${NC}       ${CYAN}${ARCHIVE_PATH}${NC}"
 echo -e "${BOLD}Archive Size:${NC}           ${CYAN}${BACKUP_SIZE}${NC}"
-echo -e "${BOLD}Encryption Key:${NC}         ${YELLOW}${BACKUP_ENCRYPTION_KEY}${NC}"
+echo -e "${BOLD}Encryption Key:${NC}         Read from the protected .env file; store it in a password manager."
 echo ""
 echo -e "${YELLOW}👉 To restore this backup onto a new VPS at any time, run:${NC}"
 echo -e "   ${CYAN}curl -fsSL https://raw.githubusercontent.com/polikeybhuvan/Cirrus/main/restore.sh | bash${NC}"
