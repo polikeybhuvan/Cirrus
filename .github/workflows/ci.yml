@@ -9,7 +9,7 @@ on:
 
 jobs:
   backend-ci:
-    name: Backend CI (Node 22)
+    name: Backend CI (Node 24)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -22,7 +22,7 @@ jobs:
       - name: Setup Node.js 22
         uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
           cache: 'npm'
           cache-dependency-path: backend/package-lock.json
 

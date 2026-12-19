@@ -12,7 +12,7 @@
 [![Docker GHCR Frontend](https://img.shields.io/badge/GHCR-Frontend_Image-blue?logo=docker&logoColor=white)](https://github.com/polikeybhuvan/Cirrus/pkgs/container/cirrus-frontend)
 [![Latest Release](https://img.shields.io/github/v/release/polikeybhuvan/Cirrus?color=emerald&logo=github)](https://github.com/polikeybhuvan/Cirrus/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen?logo=node.js)](https://nodejs.org)
+[![Node.js Version](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen?logo=node.js)](https://nodejs.org)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.5-black?logo=next.js)](https://nextjs.org)
 [![NestJS](https://img.shields.io/badge/NestJS-11.x-red?logo=nestjs)](https://nestjs.com)
 
@@ -47,7 +47,7 @@ Requirements: Docker Desktop or Docker Engine with the Compose plugin, plus inte
 docker compose up --build -d
 ```
 
-Open the dashboard at `http://localhost:3000` and the API at `http://localhost:5000`. To stop the stack, run `docker compose down`. Add `-v` only when you intend to erase the local database and storage volumes.
+Open the dashboard at `http://localhost:3001` and the API at `http://localhost:5000`. The local Compose setup synchronizes the SQLite schema automatically at startup. To stop the stack, run `docker compose down`. Add `-v` only when you intend to erase the local database and storage volumes.
 
 Google/GitHub sign-in, GitHub App deployments, NVIDIA AI features, and outbound email need provider credentials and are not configured by the local demo defaults.
 

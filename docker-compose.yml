@@ -67,6 +67,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: cirrus-backend
+    command: ["sh", "-c", "npx prisma db push && node dist/src/main"]
     ports:
       - "5000:5000"
       - "2525:2525"
@@ -128,7 +129,7 @@ services:
         NEXT_PUBLIC_SERVER_IP: ""
     container_name: cirrus-frontend
     ports:
-      - "3000:3000"
+      - "3001:3000"
     environment:
       NODE_ENV: production
       NEXT_PUBLIC_BASE_DOMAIN: localhost
