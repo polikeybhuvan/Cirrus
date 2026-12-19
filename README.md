@@ -21,6 +21,7 @@
   <a href="#-system-architecture">Architecture</a> •
   <a href="#-features--capabilities">Features</a> •
   <a href="#-self-hosting-guide">Deployment Guide</a> •
+  <a href="docs/portfolio-demo.md">Portfolio Demo</a> •
   <a href="#-updating--maintenance">Upgrades</a> •
   <a href="#-environment-configuration">Configuration</a>
 </p>
