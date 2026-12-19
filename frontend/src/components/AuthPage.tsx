@@ -67,7 +67,11 @@ export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
 
   const handleOAuthSimulate = (provider: string) => {
     if (provider === 'GitHub') {
-      const clientId = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID || 'Iv23libP2nC0sNq21c8u';
+      const clientId = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
+      if (!clientId) {
+        setError('GitHub sign-in is not configured. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in .env, then rebuild the app.');
+        return;
+      }
       const redirectUri = `${window.location.origin}/auth/callback/github`;
       const params = new URLSearchParams(window.location.search);
       const redirectDest = params.get('redirect');
@@ -81,7 +85,11 @@ export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
     }
 
     if (provider === 'Google') {
-      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '1017835150826-placeholder.apps.googleusercontent.com';
+      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+      if (!clientId) {
+        setError('Google sign-in is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env, then rebuild the app.');
+        return;
+      }
       const redirectUri = `${window.location.origin}/auth/callback/google`;
       const params = new URLSearchParams(window.location.search);
       const redirectDest = params.get('redirect');
