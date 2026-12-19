@@ -19,14 +19,15 @@ export class TraefikDriver {
   ): string[] | string {
     const middlewareName = `${containerName}-spoof`;
     const hostRules = hostnames.map(h => asArray ? `Host("${h}")` : `Host(\\"${h}\\")`).join(' || ');
+    const isDevelopment = process.env.NODE_ENV === 'development';
 
     const labels = [
       `traefik.enable=true`,
       `traefik.docker.network=cirrus-network`,
       `traefik.http.middlewares.${middlewareName}.headers.customrequestheaders.Host=localhost`,
       `traefik.http.routers.${containerName}.rule=${hostRules}`,
-      `traefik.http.routers.${containerName}.entrypoints=websecure`,
-      `traefik.http.routers.${containerName}.tls.certresolver=letsencrypt`,
+      `traefik.http.routers.${containerName}.entrypoints=${isDevelopment ? 'web' : 'websecure'}`,
+      ...(!isDevelopment ? [`traefik.http.routers.${containerName}.tls.certresolver=letsencrypt`] : []),
       `traefik.http.routers.${containerName}.middlewares=${middlewareName}`,
       `traefik.http.services.${containerName}.loadbalancer.server.port=${port}`
     ];

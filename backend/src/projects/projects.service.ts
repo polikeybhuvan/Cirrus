@@ -1984,6 +1984,7 @@ export class ProjectsService implements OnModuleInit {
           where: { projectId },
         });
         const targetDomain = `${project.slug}.${this.getBaseDomain()}`;
+        const targetProtocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
         const hostnames = Array.from(new Set([targetDomain, ...projectDomains.map(d => d.hostname)]));
         const hostRules = hostnames.map(hn => `Host(\\"${hn}\\")`).join(' || ');
 
@@ -2111,7 +2112,7 @@ export class ProjectsService implements OnModuleInit {
           await runCmd(`docker rm -f ${standbyContainerName}`, buildDir).catch(() => null);
         }
 
-        appendLog(`Deployment successful! App is online at https://${targetDomain}`);
+        appendLog(`Deployment successful! App is online at ${targetProtocol}://${targetDomain}`);
 
         // Update DB records
         await this.prisma.deployment.update({
@@ -2132,11 +2133,11 @@ export class ProjectsService implements OnModuleInit {
           title: `✅ Deployment Successful: ${project.name}`,
           description: `The deployment for **${project.name}** was successful and is now online.`,
           color: 2278750, // Green
-          url: `https://${targetDomain}`,
+          url: `${targetProtocol}://${targetDomain}`,
           fields: [
             { name: 'Branch', value: `\`${project.githubBranch || 'main'}\``, inline: true },
             { name: 'Duration', value: `${Math.floor((Date.now() - deployment.createdAt.getTime()) / 1000)}s`, inline: true },
-            { name: 'Domain', value: `[${targetDomain}](https://${targetDomain})`, inline: false }
+            { name: 'Domain', value: `[${targetDomain}](${targetProtocol}://${targetDomain})`, inline: false }
           ]
         });
 

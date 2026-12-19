@@ -1,4 +1,20 @@
 services:
+  traefik:
+    image: traefik:v3.8.2
+    container_name: cirrus-traefik-local
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=cirrus-network"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "127.0.0.1:80:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - cirrus-network
+    restart: unless-stopped
+
   postgres:
     image: postgres:15-alpine
     container_name: cirrus-postgres
@@ -144,3 +160,7 @@ volumes:
   redis_data:
   minio_data:
   cirrus_backend_data:
+
+networks:
+  cirrus-network:
+    name: cirrus-network

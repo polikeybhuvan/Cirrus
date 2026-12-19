@@ -39,4 +39,17 @@ describe('TraefikDriver', () => {
     // Port mapping
     expect(labels).toContain(`traefik.http.services.${containerName}.loadbalancer.server.port=${port}`);
   });
+
+  it('uses plain HTTP without an ACME resolver in local development', () => {
+    const previousNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'development';
+    try {
+      const labels = driver.getApplicationLabels('cirrus-app-local-test', ['sample.localhost'], 3000, true) as string[];
+      expect(labels).toContain('traefik.http.routers.cirrus-app-local-test.entrypoints=web');
+      expect(labels).not.toContain('traefik.http.routers.cirrus-app-local-test.tls.certresolver=letsencrypt');
+    } finally {
+      if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previousNodeEnv;
+    }
+  });
 });

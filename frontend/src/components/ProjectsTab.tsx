@@ -10,6 +10,12 @@ import { useDialog } from './CustomDialogProvider';
 import NetworkMonitorTab from './NetworkMonitorTab';
 import ProxiesPanel from './ProxiesPanel';
 
+const getProjectUrl = (hostname?: string) => {
+  if (!hostname) return '#';
+  const protocol = hostname === 'localhost' || hostname.endsWith('.localhost') ? 'http' : 'https';
+  return `${protocol}://${hostname}`;
+};
+
 interface IconProps extends React.SVGProps<SVGSVGElement> {
   size?: number | string;
 }
@@ -1437,7 +1443,7 @@ export default function ProjectsTab() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px', fontSize: '11px', color: '#6b7280' }}>
                     <Globe size={11} />
-                    <a href={`https://${projectDetails?.domains?.[0]?.hostname}`} target="_blank" rel="noopener noreferrer" style={{ color: '#7c3aed', textDecoration: 'none' }} className="hover:underline">
+                    <a href={getProjectUrl(projectDetails?.domains?.[0]?.hostname)} target="_blank" rel="noopener noreferrer" style={{ color: '#7c3aed', textDecoration: 'none' }} className="hover:underline">
                       {projectDetails?.domains?.[0]?.hostname}
                     </a>
                   </div>
@@ -1966,12 +1972,12 @@ export default function ProjectsTab() {
                               <div style={{ width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0, backgroundColor: isPending ? '#f59e0b' : isActive ? '#22c55e' : '#ef4444' }} />
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                  <a href={`https://${dom.hostname}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: '13px', fontWeight: 600, color: '#f1f3f6', textDecoration: 'none', transition: 'all 0.12s' }} className="hover:text-violet-400">{dom.hostname}</a>
+                                  <a href={getProjectUrl(dom.hostname)} target="_blank" rel="noopener noreferrer" style={{ fontSize: '13px', fontWeight: 600, color: '#f1f3f6', textDecoration: 'none', transition: 'all 0.12s' }} className="hover:text-violet-400">{dom.hostname}</a>
                                   {isSystem && <span style={{ fontSize: '8px', fontWeight: 700, padding: '1px 5px', borderRadius: '4px', backgroundColor: 'rgba(124,58,237,0.1)', color: '#c4b5fd', textTransform: 'uppercase', letterSpacing: '0.04em' }}>free subdomain</span>}
                                   {dom.isCustom && <span style={{ fontSize: '8px', fontWeight: 700, padding: '1px 5px', borderRadius: '4px', backgroundColor: 'rgba(255,255,255,0.05)', color: '#8a929e', textTransform: 'uppercase', letterSpacing: '0.04em' }}>custom domain</span>}
                                 </div>
                                 <div style={{ fontSize: '11px', color: isPending ? '#f59e0b' : isActive ? '#22c55e' : '#ef4444', marginTop: '3px' }}>
-                                  {isPending ? '⟳ Provisioning SSL certificate & routing...' : isActive ? '✓ HTTPS Active' : '⚠ Verification / SSL pending'}
+                                  {isPending ? '⟳ Provisioning SSL certificate & routing...' : isActive ? (dom.hostname.endsWith('.localhost') ? '✓ Local HTTP route active' : '✓ HTTPS Active') : '⚠ Verification / SSL pending'}
                                 </div>
                               </div>
                               {!isSystem && (
