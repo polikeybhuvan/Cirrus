@@ -2,8 +2,6 @@ services:
   postgres:
     image: postgres:15-alpine
     container_name: cirrus-postgres
-    ports:
-      - "5432:5432"
     environment:
       POSTGRES_USER: cirrus
       POSTGRES_PASSWORD: cirruspassword
@@ -15,8 +13,6 @@ services:
   mysql:
     image: mysql:8.0
     container_name: cirrus-mysql
-    ports:
-      - "3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: cirrusrootpassword
       MYSQL_DATABASE: cirrusdb
@@ -29,8 +25,6 @@ services:
   mongodb:
     image: mongo:7
     container_name: cirrus-mongodb
-    ports:
-      - "27017:27017"
     environment:
       MONGO_INITDB_ROOT_USERNAME: cirrus
       MONGO_INITDB_ROOT_PASSWORD: cirruspassword
@@ -41,8 +35,6 @@ services:
   redis:
     image: redis:7-alpine
     container_name: cirrus-redis
-    ports:
-      - "6379:6379"
     volumes:
       - redis_data:/data
     restart: unless-stopped
@@ -51,8 +43,8 @@ services:
     image: cgr.dev/chainguard/minio:latest
     container_name: cirrus-minio
     ports:
-      - "9000:9000"       # API
-      - "9001:9001"       # Console
+      - "127.0.0.1:9000:9000"       # API
+      - "127.0.0.1:9001:9001"       # Console
     environment:
       MINIO_ROOT_USER: cirrusroot
       MINIO_ROOT_PASSWORD: cirrusrootpassword
@@ -69,8 +61,7 @@ services:
     container_name: cirrus-backend
     command: ["sh", "-c", "npx prisma db push && node dist/src/main"]
     ports:
-      - "5000:5000"
-      - "2525:2525"
+      - "127.0.0.1:5000:5000"
     environment:
       NODE_ENV: development
       PORT: 5000
@@ -79,6 +70,8 @@ services:
       DATABASE_URL: file:/usr/src/app/data/dev.db
       JWT_SECRET: local-cirrus-demo-jwt-secret-change-before-deployment
       ADMIN_API_KEY: local-cirrus-demo-admin-key
+      ADMIN_PASSWORD: local-cirrus-demo-smtp-password-change-before-deployment
+      PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-}
       BACKUP_ENCRYPTION_KEY: local-cirrus-demo-backup-key-change-before-deployment
       REDIS_URL: redis://redis:6379
       REDIS_HOST: redis
@@ -129,7 +122,7 @@ services:
         NEXT_PUBLIC_SERVER_IP: ""
     container_name: cirrus-frontend
     ports:
-      - "3001:3000"
+      - "127.0.0.1:3001:3000"
     environment:
       NODE_ENV: production
       NEXT_PUBLIC_BASE_DOMAIN: localhost

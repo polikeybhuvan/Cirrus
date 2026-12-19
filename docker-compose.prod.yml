@@ -33,11 +33,9 @@ services:
   postgres:
     image: postgres:15-alpine
     container_name: cirrus-postgres
-    ports:
-      - "5432:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-cirrususer}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cirruspassword}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-cirrusdb}
     volumes:
       - /var/lib/cirrus/postgres:/var/lib/postgresql/data
@@ -49,13 +47,11 @@ services:
     image: mysql:8.0
     container_name: cirrus-mysql
     command: --default-authentication-plugin=mysql_native_password
-    ports:
-      - "3306:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cirrusrootpassword}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-cirrusdb}
       MYSQL_USER: ${MYSQL_USER:-cirrususer}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-cirruspassword}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     volumes:
       - /var/lib/cirrus/mysql:/var/lib/mysql
     restart: unless-stopped
@@ -65,11 +61,9 @@ services:
   mongodb:
     image: mongo:7
     container_name: cirrus-mongodb
-    ports:
-      - "27017:27017"
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-cirrususer}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-cirruspassword}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env}
     volumes:
       - /var/lib/cirrus/mongodb:/data/db
     restart: unless-stopped
@@ -79,8 +73,6 @@ services:
   redis:
     image: redis:7-alpine
     container_name: cirrus-redis
-    ports:
-      - "6379:6379"
     volumes:
       - /var/lib/cirrus/redis:/data
     restart: unless-stopped
@@ -92,7 +84,7 @@ services:
     container_name: cirrus-minio
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-cirrusroot}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
     volumes:
       - /var/lib/cirrus/minio:/data
     command: server /data --console-address ":9001"
@@ -129,13 +121,12 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: cirrus-backend
-    ports:
-      - "2525:2525"
     environment:
       - PORT=5000
       - SMTP_PORT=2525
       - SERVER_IP=${SERVER_IP:-}
       - NODE_ENV=production
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
       - DOCKER_BUILDKIT=1
       - COMPOSE_DOCKER_CLI_BUILD=1
       - BASE_DOMAIN=${BASE_DOMAIN:-yourdomain.com}
@@ -145,7 +136,7 @@ services:
       - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD}
       - STORAGE_ENDPOINT=http://minio:9000
       - STORAGE_ACCESS_KEY=${STORAGE_ACCESS_KEY:-cirrus_svc}
-      - STORAGE_SECRET_KEY=${STORAGE_SECRET_KEY}
+      - STORAGE_SECRET_KEY=${STORAGE_SECRET_KEY:?Set STORAGE_SECRET_KEY in .env}
       - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
       - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
@@ -165,16 +156,16 @@ services:
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
       - POSTGRES_USER=${POSTGRES_USER:-cirrususer}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-cirruspassword}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
-      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-cirrusrootpassword}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
       - MYSQL_USER=${MYSQL_USER:-cirrususer}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-cirruspassword}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
       - MONGO_HOST=mongodb
       - MONGO_PORT=27017
       - MONGO_USER=${MONGO_USER:-cirrususer}
-      - MONGO_PASSWORD=${MONGO_PASSWORD:-cirruspassword}
+      - MONGO_PASSWORD=${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env}
       - DDOS_GLOBAL_LIMIT=${DDOS_GLOBAL_LIMIT:-200}
       - DDOS_API_LIMIT=${DDOS_API_LIMIT:-60}
       - DDOS_AUTH_LIMIT=${DDOS_AUTH_LIMIT:-10}
@@ -184,10 +175,10 @@ services:
       - NVIDIA_NIM_API_KEY=${NVIDIA_NIM_API_KEY:-}
       - NVIDIA_NIM_BASE_URL=${NVIDIA_NIM_BASE_URL:-https://integrate.api.nvidia.com/v1}
       - NVIDIA_NIM_MODEL=${NVIDIA_NIM_MODEL:-meta/llama-3.1-70b-instruct}
-      - PLATFORM_ADMIN_EMAIL=${PLATFORM_ADMIN_EMAIL:-}
-      - ADMIN_API_KEY=${ADMIN_API_KEY:-}
-      - JWT_SECRET=${JWT_SECRET}
-      - BACKUP_ENCRYPTION_KEY=${BACKUP_ENCRYPTION_KEY:-${ADMIN_API_KEY:-}}
+      - PLATFORM_ADMIN_EMAIL=${PLATFORM_ADMIN_EMAIL:?Set PLATFORM_ADMIN_EMAIL in .env}
+      - ADMIN_API_KEY=${ADMIN_API_KEY:?Set ADMIN_API_KEY in .env}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env}
+      - BACKUP_ENCRYPTION_KEY=${BACKUP_ENCRYPTION_KEY:?Set BACKUP_ENCRYPTION_KEY in .env}
     volumes:
       - /var/lib/cirrus/db:/usr/src/app/data
       - /var/lib/cirrus/storage-mock:/usr/src/app/storage-mock

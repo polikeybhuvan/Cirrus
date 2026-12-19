@@ -26,7 +26,9 @@ export default function StorageTab() {
 
   const [activeBucket, setActiveBucket] = useState<any | null>(null);
   const activeBucketIdRef = useRef<string | null>(null);
-  activeBucketIdRef.current = activeBucket?.id ?? null;
+  useEffect(() => {
+    activeBucketIdRef.current = activeBucket?.id ?? null;
+  }, [activeBucket?.id]);
   const [files, setFiles] = useState<any[]>([]);
   const [filesLoading, setFilesLoading] = useState(false);
   const [currentPrefix, setCurrentPrefix] = useState('');

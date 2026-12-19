@@ -47,7 +47,7 @@ Requirements: Docker Desktop or Docker Engine with the Compose plugin, plus inte
 docker compose up --build -d
 ```
 
-Open the dashboard at `http://localhost:3001` and the API at `http://localhost:5000`. The local Compose setup synchronizes the SQLite schema automatically at startup. To stop the stack, run `docker compose down`. Add `-v` only when you intend to erase the local database and storage volumes.
+Open the dashboard at `http://localhost:3001` and the API at `http://localhost:5000`. The local Compose setup synchronizes the SQLite schema automatically at startup, binds published service ports to localhost, and grants platform admin to the first development account. To stop the stack, run `docker compose down`. Add `-v` only when you intend to erase the local database and storage volumes.
 
 Google/GitHub sign-in, GitHub App deployments, NVIDIA AI features, and outbound email need provider credentials and are not configured by the local demo defaults.
 
@@ -226,13 +226,20 @@ To create an encrypted snapshot from the command line on your active server:
 | `BASE_DOMAIN` | Root domain for routing and SSL certificates | `yourdomain.com` |
 | `ACME_EMAIL` | Email address registered with Let's Encrypt | `admin@yourdomain.com` |
 | `ADMIN_API_KEY` | Secret bearer token for admin API endpoints | *(Generate strong random string)* |
+| `JWT_SECRET` | Secret used to sign access and refresh tokens | *(Generate a unique 32-byte secret)* |
+| `ADMIN_PASSWORD` | Embedded SMTP service credential | *(Generate a unique 32-byte secret)* |
 | `BACKUP_ENCRYPTION_KEY` | Master AES-256 key for encrypting backup snapshots | *(Generate strong 32-byte string)* |
+| `POSTGRES_PASSWORD` | Internal platform PostgreSQL password | *(Generate a unique 32-byte secret)* |
+| `MYSQL_ROOT_PASSWORD` | Internal platform MySQL root password | *(Generate a unique 32-byte secret)* |
+| `MYSQL_PASSWORD` | Internal platform MySQL user password | *(Generate a unique 32-byte secret)* |
+| `MONGO_PASSWORD` | Internal platform MongoDB password | *(Generate a unique 32-byte secret)* |
 | `BACKUP_GITHUB_REPO` | Optional: Private GitHub backup target repo | `your-username/my-cirrus-backups` |
 | `BACKUP_GITHUB_TOKEN` | Optional: GitHub Personal Access Token (PAT) | `ghp_...` |
 | `BACKUP_S3_ENDPOINT` | Optional: Cloudflare R2 or AWS S3 endpoint URL | `https://<id>.r2.cloudflarestorage.com` |
 | `BACKUP_S3_BUCKET` | Optional: Remote S3 backup bucket name | `my-cirrus-backups` |
 | `MINIO_ROOT_USER` | S3 storage administrator username | `cirrusroot` |
 | `MINIO_ROOT_PASSWORD` | S3 storage administrator password | *(Generate strong random string)* |
+| `STORAGE_SECRET_KEY` | MinIO service account secret | *(Generate a unique 32-byte secret)* |
 | `GOOGLE_CLIENT_ID` | Google OAuth Client ID for dashboard authentication | `*.apps.googleusercontent.com` |
 | `GOOGLE_CLIENT_SECRET`| Google OAuth Client Secret | `GOCSPX-...` |
 | `GITHUB_APP_ID` | GitHub App ID for GitOps deployments | `123456` |
@@ -248,6 +255,8 @@ To create an encrypted snapshot from the command line on your active server:
 | `NVIDIA_NIM_BASE_URL` | NVIDIA NIM OpenAI-compatible base URL | `https://integrate.api.nvidia.com/v1` |
 | `NVIDIA_NIM_MODEL` | Model used by the AI Deploy Assistant | `meta/llama-3.1-70b-instruct` |
 
+For a manual production deployment, copy `.env.example` to `.env` and generate each required secret independently (for example, `openssl rand -hex 32`). Production startup refuses missing or weak platform secrets. The platform's PostgreSQL, MySQL, MongoDB, and Redis containers are private to the Compose network; user managed database instances are provisioned separately.
+
 ---
 
 ## 🌐 Platform Endpoints Reference
@@ -260,7 +269,7 @@ Once deployed with your `BASE_DOMAIN`, the following endpoints are automatically
 | **Auth Hub** | `https://auth.yourdomain.com` | Dedicated OAuth Gateway & Session Router |
 | **Backend API** | `https://api.yourdomain.com` | NestJS REST API & GitHub Webhook Receiver |
 | **Object Storage** | `https://storage.yourdomain.com` | S3 Gateway & Media Streaming CDN |
-| **Mail Service (SMTP)**| `mail.yourdomain.com` (Port 2525 / 587) | Inbound/Outbound SMTP Mail Server & REST Delivery API |
+| **Mail API**| `https://mail.yourdomain.com` | REST email delivery API over HTTPS |
 | **Admin Console** | `https://admin.yourdomain.com` | Platform Administration, Logs, & Security Metrics |
 | **User Deployments**| `https://<project-slug>.yourdomain.com` | Deployed user web applications |
 

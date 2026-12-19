@@ -153,9 +153,20 @@ echo ""
 
 # 4.4 Security & Storage Passwords
 echo -e "${BOLD}4. Platform Security & S3 Storage Credentials${NC}"
-GEN_ADMIN_KEY=$(openssl rand -hex 24 2>/dev/null || date +%s | sha256sum | base64 | head -c 32)
-GEN_MINIO_PWD=$(openssl rand -hex 16 2>/dev/null || date +%s | sha256sum | base64 | head -c 24)
-GEN_BACKUP_KEY=$(openssl rand -hex 32 2>/dev/null || date +%s | sha256sum | base64 | head -c 32)
+if ! command -v openssl >/dev/null 2>&1; then
+  echo -e "${RED}OpenSSL is required to generate secure production secrets.${NC}"
+  exit 1
+fi
+GEN_ADMIN_KEY=$(openssl rand -hex 32)
+GEN_MINIO_PWD=$(openssl rand -hex 32)
+GEN_BACKUP_KEY=$(openssl rand -hex 32)
+POSTGRES_PASSWORD=$(openssl rand -hex 32)
+MYSQL_ROOT_PASSWORD=$(openssl rand -hex 32)
+MYSQL_PASSWORD=$(openssl rand -hex 32)
+MONGO_PASSWORD=$(openssl rand -hex 32)
+JWT_SECRET=$(openssl rand -hex 32)
+ADMIN_PASSWORD=$(openssl rand -hex 32)
+STORAGE_SECRET_KEY=$(openssl rand -hex 32)
 
 read -r -p "   Custom Admin API Key [Enter to auto-generate secure key]: " CUSTOM_ADMIN_KEY
 ADMIN_API_KEY="${CUSTOM_ADMIN_KEY:-$GEN_ADMIN_KEY}"
@@ -189,6 +200,15 @@ ACME_EMAIL=${ACME_EMAIL}
 PLATFORM_ADMIN_EMAIL=${PLATFORM_ADMIN_EMAIL}
 ADMIN_API_KEY=${ADMIN_API_KEY}
 BACKUP_ENCRYPTION_KEY=${BACKUP_ENCRYPTION_KEY}
+JWT_SECRET=${JWT_SECRET}
+ADMIN_PASSWORD=${ADMIN_PASSWORD}
+POSTGRES_USER=cirrususer
+POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+MYSQL_USER=cirrususer
+MYSQL_PASSWORD=${MYSQL_PASSWORD}
+MONGO_USER=cirrususer
+MONGO_PASSWORD=${MONGO_PASSWORD}
 
 # MinIO S3-Compatible Object Storage Credentials
 MINIO_ROOT_USER=${MINIO_ROOT_USER}
@@ -196,7 +216,7 @@ MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
 MINIO_ENDPOINT=https://storage.${BASE_DOMAIN}
 STORAGE_ENDPOINT=http://minio:9000
 STORAGE_ACCESS_KEY=${MINIO_ROOT_USER}
-STORAGE_SECRET_KEY=${MINIO_ROOT_PASSWORD}
+STORAGE_SECRET_KEY=${STORAGE_SECRET_KEY}
 
 # Google OAuth (Dashboard Sign-in)
 GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
@@ -240,8 +260,14 @@ $SUDO_CMD mkdir -p /var/lib/cirrus/db
 $SUDO_CMD mkdir -p /var/lib/cirrus/storage-mock
 $SUDO_CMD mkdir -p /var/log/cirrus
 
-$SUDO_CMD chmod -R 777 /var/lib/cirrus/
+$SUDO_CMD chmod 755 /var/lib/cirrus
+$SUDO_CMD chmod 700 /var/lib/cirrus/postgres /var/lib/cirrus/mysql /var/lib/cirrus/mongodb /var/lib/cirrus/redis /var/lib/cirrus/minio /var/lib/cirrus/db /var/lib/cirrus/storage-mock /var/lib/cirrus/traefik-acme
+$SUDO_CMD chmod 700 /var/log/cirrus
+$SUDO_CMD chown -R 70:70 /var/lib/cirrus/postgres
+$SUDO_CMD chown -R 999:999 /var/lib/cirrus/mysql /var/lib/cirrus/mongodb
+$SUDO_CMD chown -R 999:1000 /var/lib/cirrus/redis
 $SUDO_CMD chown -R 65532:65532 /var/lib/cirrus/minio 2>/dev/null || true
+$SUDO_CMD chown -R root:root /var/lib/cirrus/traefik-acme /var/log/cirrus
 $SUDO_CMD touch /var/lib/cirrus/traefik-acme/acme.json
 $SUDO_CMD chmod 600 /var/lib/cirrus/traefik-acme/acme.json
 
@@ -255,9 +281,6 @@ $SUDO_CMD docker compose -f docker-compose.prod.yml up -d --build
 
 echo "    Waiting for cluster services to initialize..."
 sleep 6
-
-# Synchronize database schema inside backend
-$SUDO_CMD docker compose -f docker-compose.prod.yml exec -T backend npx prisma db push
 
 SERVER_IP=$(curl -s https://api.ipify.org 2>/dev/null || echo "YOUR_SERVER_IP")
 

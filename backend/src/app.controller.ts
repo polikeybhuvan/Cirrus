@@ -114,7 +114,13 @@ export class AppController {
       throw new BadRequestException('User with this email already exists.');
     }
 
-    const isAdmin = process.env.PLATFORM_ADMIN_EMAIL && email.toLowerCase() === process.env.PLATFORM_ADMIN_EMAIL.toLowerCase();
+    const configuredAdminEmail = process.env.PLATFORM_ADMIN_EMAIL?.trim().toLowerCase();
+    const isFirstLocalUser =
+      process.env.NODE_ENV === 'development' &&
+      typeof this.prisma.user.count === 'function' &&
+      (await this.prisma.user.count()) === 0;
+    const isAdmin =
+      (configuredAdminEmail && email === configuredAdminEmail) || isFirstLocalUser;
     const user = await this.prisma.user.create({
       data: {
         name,
@@ -218,7 +224,7 @@ export class AppController {
     ]);
     this.setSessionCookies(res, newAccess, newRefresh);
 
-    return { success: true };
+    return { success: true, accessToken: newAccess };
   }
 
   @Post('auth/logout')

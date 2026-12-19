@@ -113,7 +113,30 @@ export async function apiRequest(path: string, options: RequestInit = {}) {
   }
 
   try {
-    const res = await fetch(url, { ...options, headers });
+    const requestOptions: RequestInit = { ...options, headers, credentials: 'include' };
+    let res = await fetch(url, requestOptions);
+    const canRefresh = !['/auth/login', '/auth/register', '/auth/refresh'].includes(cleanPath);
+
+    if (res.status === 401 && canRefresh) {
+      const refreshRes = await fetch(`${API_BASE}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (refreshRes.ok) {
+        const refreshData = await refreshRes.json();
+        if (refreshData.accessToken) {
+          useAppStore.getState().setAccessToken(refreshData.accessToken);
+          headers.Authorization = `Bearer ${refreshData.accessToken}`;
+          res = await fetch(url, requestOptions);
+        } else {
+          useAppStore.getState().logout();
+        }
+      } else {
+        useAppStore.getState().logout();
+      }
+    }
+
     if (!res.ok) {
       if (res.status === 401) {
         useAppStore.getState().logout();

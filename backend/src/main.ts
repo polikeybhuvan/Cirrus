@@ -45,10 +45,30 @@ function isLargeBodyRoute(url: string): boolean {
 
 async function bootstrap() {
   if (process.env.NODE_ENV === 'production') {
-    const minioKey = process.env.MINIO_SECRET_KEY || process.env.STORAGE_SECRET_KEY;
-    if (!minioKey || minioKey === 'cirrusrootpassword') {
-      console.error('⚠️ WARNING: Storage secret keys are using the insecure default "cirrusrootpassword". Please change them in .env for production safety!');
-      // process.exit(1); Removed to prevent crash loop
+    const requiredSecrets = [
+      'JWT_SECRET',
+      'ADMIN_API_KEY',
+      'ADMIN_PASSWORD',
+      'BACKUP_ENCRYPTION_KEY',
+      'POSTGRES_PASSWORD',
+      'MYSQL_ROOT_PASSWORD',
+      'MYSQL_PASSWORD',
+      'MONGO_PASSWORD',
+      'MINIO_ROOT_PASSWORD',
+      'STORAGE_SECRET_KEY',
+    ];
+    const weakSecret = /cirrus(password|rootpassword)|change.?me|placeholder|generate.?a.?strong/i;
+    const invalidSecrets = requiredSecrets.filter((name) => {
+      const value = process.env[name] || '';
+      return value.length < 32 || weakSecret.test(value);
+    });
+    if (invalidSecrets.length > 0) {
+      throw new Error(
+        `Refusing production startup: set strong (at least 32 characters) secrets for ${invalidSecrets.join(', ')}.`,
+      );
+    }
+    if (!process.env.PLATFORM_ADMIN_EMAIL?.trim()) {
+      throw new Error('Refusing production startup: PLATFORM_ADMIN_EMAIL must identify the first platform administrator.');
     }
   }
 

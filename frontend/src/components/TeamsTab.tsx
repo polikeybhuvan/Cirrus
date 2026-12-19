@@ -36,7 +36,9 @@ function RoleBadge({ role }: { role: string }) {
 export default function TeamsTab() {
   const { activeTeam, setActiveTeam, teams, setTeams, user } = useAppStore();
   const activeTeamIdRef = useRef<string | null>(null);
-  activeTeamIdRef.current = activeTeam?.id ?? null;
+  useEffect(() => {
+    activeTeamIdRef.current = activeTeam?.id ?? null;
+  }, [activeTeam?.id]);
   const { confirm, alert } = useDialog();
   const { canManageTeam, isOwner, isAdmin, isViewer, role } = useTeamRole();
 

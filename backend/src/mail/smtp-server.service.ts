@@ -41,9 +41,11 @@ export class SmtpServerService implements OnModuleInit, OnModuleDestroy {
           }
 
           // Check master admin or internal loopback dispatcher
+          const adminPassword = process.env.ADMIN_PASSWORD;
           if (
-            (auth.username === 'cirrus' && auth.password === (process.env.ADMIN_PASSWORD || 'cirruspassword')) ||
-            (auth.username === 'admin' && auth.password === (process.env.ADMIN_PASSWORD || 'cirruspassword'))
+            adminPassword &&
+            (auth.username === 'cirrus' || auth.username === 'admin') &&
+            auth.password === adminPassword
           ) {
             return callback(null, { user: 'admin' });
           }

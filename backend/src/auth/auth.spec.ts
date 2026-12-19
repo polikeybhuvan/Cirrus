@@ -210,6 +210,37 @@ describe('Auth, Login & RBAC Suite', () => {
       );
     });
 
+    it('bootstraps the first development account as platform admin', async () => {
+      const originalNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'development';
+      prisma.user.count = jest.fn().mockResolvedValue(0);
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({
+        id: 'first-local-user',
+        name: 'Local Admin',
+        email: 'admin@cirrus.local',
+        role: 'ADMIN',
+        isApproved: true,
+      });
+      prisma.account.create.mockResolvedValue({});
+
+      try {
+        const result = await controller.register(
+          { name: 'Local Admin', email: 'admin@cirrus.local', password: 'strongPassword1!' },
+          res,
+        );
+        expect(result.user.role).toBe('ADMIN');
+        expect(result.user.isApproved).toBe(true);
+        expect(await tokenService.verifyToken(result.accessToken)).toEqual({
+          sub: 'first-local-user',
+          type: 'access',
+        });
+      } finally {
+        if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = originalNodeEnv;
+      }
+    });
+
     it('rejects registration with invalid email format', async () => {
       await expect(
         controller.register({ name: 'Test', email: 'not-an-email', password: 'password123' }, res),
@@ -294,6 +325,7 @@ describe('Auth, Login & RBAC Suite', () => {
 
       const loginRes = await controller.login({ email: 'khawar@soleset.io', password: 'correct-password' }, res);
       expect(loginRes.user.isApproved).toBe(true);
+      expect(await tokenService.verifyToken(loginRes.accessToken)).toEqual({ sub: 'u-1', type: 'access' });
       expect(res.cookie).toHaveBeenCalledWith('kh_session', expect.any(String), expect.any(Object));
     });
 
@@ -345,7 +377,17 @@ describe('Auth, Login & RBAC Suite', () => {
         include: { accounts: true },
       });
       expect(result.user.email).toBe('khawar@soleset.io');
+      expect(await tokenService.verifyToken(result.accessToken)).toEqual({ sub: 'u-1', type: 'access' });
       expect(res.cookie).toHaveBeenCalledWith('kh_session', expect.any(String), expect.any(Object));
+    });
+
+    it('returns a replacement access token when refreshing a valid refresh cookie', async () => {
+      const refreshToken = await tokenService.signRefreshToken('u-1');
+      const result = await controller.refresh({ cookies: { kh_refresh: refreshToken } } as any, res);
+
+      expect(result.success).toBe(true);
+      expect(await tokenService.verifyToken(result.accessToken)).toEqual({ sub: 'u-1', type: 'access' });
+      expect(res.cookie).toHaveBeenCalledWith('kh_session', result.accessToken, expect.any(Object));
     });
   });
 });
