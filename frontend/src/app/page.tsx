@@ -240,7 +240,8 @@ export default function Home() {
     }
   }, [user, isAuthSubdomain, isAdminSubdomain, loadingSession]);
 
-  const handleAuthSuccess = (data: { user: any; teams: any[] }) => {
+  const handleAuthSuccess = (data: { user: any; teams: any[]; accessToken?: string }) => {
+    useAppStore.getState().setAccessToken(data.accessToken || null);
     setUser(data.user);
     setTeams(data.teams);
     setView('dashboard');

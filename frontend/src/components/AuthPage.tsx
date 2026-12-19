@@ -27,7 +27,7 @@ const GoogleIcon = ({ size = 16, ...props }: IconProps) => (
 
 interface AuthPageProps {
   onBack: () => void;
-  onAuthSuccess: (data: { user: any; teams: any[] }) => void;
+  onAuthSuccess: (data: { user: any; teams: any[]; accessToken?: string }) => void;
 }
 
 export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
@@ -55,8 +55,8 @@ export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
 
       onAuthSuccess(
         isRegister
-          ? { user: data.user, teams: [data.team] }
-          : { user: data.user, teams: data.teams || [] }
+          ? { user: data.user, teams: [data.team], accessToken: data.accessToken }
+          : { user: data.user, teams: data.teams || [], accessToken: data.accessToken }
       );
     } catch (err: any) {
       setError(err.message || 'Authentication failed. Please check your credentials.');

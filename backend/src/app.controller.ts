@@ -148,7 +148,7 @@ export class AppController {
     ]);
     this.setSessionCookies(res, accessToken, refreshToken);
 
-    return { user: UserDto.from(user), team };
+    return { user: UserDto.from(user), team, accessToken };
   }
 
   @Public()
@@ -190,7 +190,7 @@ export class AppController {
     ]);
     this.setSessionCookies(res, accessToken, refreshToken);
 
-    return { user: UserDto.from(user), teams };
+    return { user: UserDto.from(user), teams, accessToken };
   }
 
   @Public()
