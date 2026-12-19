@@ -12,6 +12,14 @@ import ProxiesPanel from './ProxiesPanel';
 
 const getProjectUrl = (hostname?: string) => {
   if (!hostname) return '#';
+  if (
+    process.env.NEXT_PUBLIC_DEMO_MODE === 'true' &&
+    typeof window !== 'undefined' &&
+    !window.location.hostname.includes('localhost') &&
+    process.env.NEXT_PUBLIC_DEMO_APP_URL
+  ) {
+    return process.env.NEXT_PUBLIC_DEMO_APP_URL;
+  }
   const protocol = hostname === 'localhost' || hostname.endsWith('.localhost') ? 'http' : 'https';
   return `${protocol}://${hostname}`;
 };

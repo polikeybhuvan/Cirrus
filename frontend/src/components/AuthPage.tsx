@@ -31,6 +31,7 @@ interface AuthPageProps {
 }
 
 export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
+  const isPublicDemo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -201,6 +202,8 @@ export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
           </div>
         )}
 
+        {/* OAuth is registered to the local development URL, not the temporary public demo URL. */}
+        {!isPublicDemo && <>
         {/* OAuth buttons */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '20px' }}>
           <button
@@ -257,6 +260,13 @@ export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
           <span style={{ fontSize: '11px', color: '#4b5563', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em' }}>or</span>
           <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255,255,255,0.07)' }} />
         </div>
+        </>}
+
+        {isPublicDemo && (
+          <p style={{ margin: '0 0 16px', fontSize: '12px', color: '#9ba3af', textAlign: 'center' }}>
+            Sign in with the read-only demo account supplied by the project owner.
+          </p>
+        )}
 
         {/* Form */}
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -362,6 +372,8 @@ export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
           </button>
         </form>
 
+        {/* Passkeys are not configured for the temporary public demo. */}
+        {!isPublicDemo && <>
         {/* Passkey option */}
         <button
           onClick={() => handleOAuthSimulate('Passkey')}
@@ -401,6 +413,7 @@ export default function AuthPage({ onBack, onAuthSuccess }: AuthPageProps) {
             {isRegister ? 'Sign in' : 'Sign up'}
           </button>
         </p>
+        </>}
       </motion.div>
     </div>
   );

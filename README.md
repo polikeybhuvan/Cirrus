@@ -22,6 +22,7 @@
   <a href="#-features--capabilities">Features</a> •
   <a href="#-self-hosting-guide">Deployment Guide</a> •
   <a href="docs/portfolio-demo.md">Portfolio Demo</a> •
+  <a href="docs/public-demo.md">Temporary Live Demo</a> •
   <a href="#-updating--maintenance">Upgrades</a> •
   <a href="#-environment-configuration">Configuration</a>
 </p>
@@ -49,6 +50,8 @@ docker compose up --build -d
 ```
 
 Open the dashboard at `http://localhost:3001` and the API at `http://localhost:5000`. The local Compose setup synchronizes the SQLite schema automatically at startup, binds published service ports to localhost, and grants platform admin to the first development account. Local app deployments use Traefik over HTTP at `http://<project-slug>.localhost` and require local port 80 to be available; production HTTPS is configured separately by the production Compose file. To stop the stack, run `docker compose down`. Add `-v` only when you intend to erase the local database and storage volumes.
+
+For a temporary read-only public walkthrough, see [docs/public-demo.md](docs/public-demo.md). It uses random Cloudflare Quick Tunnel URLs and is available only while the host computer and Docker services stay online.
 
 Google/GitHub sign-in, GitHub App deployments, NVIDIA AI features, and outbound email need provider credentials and are not configured by the local demo defaults. For OAuth testing, copy `.env.example` to `.env`, set the Google/GitHub client ID and secret pairs, then rebuild with `docker compose up --build -d`. Register `http://localhost:3001/auth/callback/google` and `http://localhost:3001/auth/callback/github` as the provider callback URLs. The frontend client IDs are build-time settings; changing them requires rebuilding the frontend.
 

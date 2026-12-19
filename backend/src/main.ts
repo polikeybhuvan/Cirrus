@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import * as express from 'express';
 import cookieParser from 'cookie-parser';
+import { isPublicDemoRequestAllowed } from './public-demo';
 
 // ---------------------------------------------------------------------------
 // Allowed CORS origins — configured dynamically via BASE_DOMAIN.
@@ -73,6 +74,15 @@ async function bootstrap() {
   }
 
   const app = await NestFactory.create(AppModule, { bodyParser: false });
+
+  // The temporary public-demo Compose overlay exposes the dashboard for
+  // portfolio review. Keep its API read-only except for session operations.
+  if (process.env.CIRRUS_PUBLIC_DEMO_READ_ONLY === 'true') {
+    app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
+      if (isPublicDemoRequestAllowed(req.method, req.originalUrl)) return next();
+      return res.status(403).json({ message: 'This public Cirrus demo is read-only.' });
+    });
+  }
 
   // -------------------------------------------------------------------------
   // Cookie parser — required for JwtAuthGuard to read HttpOnly session cookies

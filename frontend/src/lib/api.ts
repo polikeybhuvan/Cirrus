@@ -1,6 +1,10 @@
 import { useAppStore } from './store';
 
 export const getBaseDomain = (): string => {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && typeof window !== 'undefined') {
+    const hostname = window.location.hostname;
+    if (!hostname.includes('localhost') && hostname !== '127.0.0.1') return hostname;
+  }
   if (process.env.NEXT_PUBLIC_BASE_DOMAIN) {
     return process.env.NEXT_PUBLIC_BASE_DOMAIN;
   }
@@ -19,6 +23,9 @@ export const getBaseDomain = (): string => {
 export const getDomainUrl = (subdomain: 'cloud' | 'api' | 'auth' | 'admin' | 'storage' | 's3' | 'cdn'): string => {
   if (typeof window !== 'undefined') {
     const hostname = window.location.hostname;
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && !hostname.includes('localhost') && hostname !== '127.0.0.1') {
+      return window.location.origin;
+    }
     if (hostname === 'localhost' || hostname === '127.0.0.1') {
       if (subdomain === 'api') return 'http://localhost:5000/api';
       if (subdomain === 'storage') return 'http://localhost:5000';
@@ -35,6 +42,13 @@ export const getDomainUrl = (subdomain: 'cloud' | 'api' | 'auth' | 'admin' | 'st
 };
 
 export const getApiBase = (): string => {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && typeof window !== 'undefined') {
+    const hostname = window.location.hostname;
+    if (hostname.includes('localhost') || hostname === '127.0.0.1') {
+      return 'http://localhost:5000/api';
+    }
+    return '/api';
+  }
   if (process.env.NEXT_PUBLIC_API_URL) {
     const raw = process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '');
     return raw.endsWith('/api') ? raw : `${raw}/api`;
@@ -63,6 +77,9 @@ export function getSafeRedirectUrl(candidate?: string | null, fallback?: string)
     const parsed = new URL(candidate, typeof window !== 'undefined' ? window.location.origin : defaultDest);
     const host = parsed.hostname.toLowerCase();
     const base = getBaseDomain().toLowerCase();
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && typeof window !== 'undefined' && parsed.origin === window.location.origin) {
+      return parsed.toString();
+    }
     if (host === 'localhost' || host === '127.0.0.1') {
       return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : defaultDest;
     }

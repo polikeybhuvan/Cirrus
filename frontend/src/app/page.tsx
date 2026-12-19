@@ -54,6 +54,7 @@ export default function Home() {
       'localhost',
       '127.0.0.1',
     ]);
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') knownHosts.add(hostname);
     if (!knownHosts.has(hostname)) {
       setIsUnknownSubdomain(true);
       setLoadingSession(false);

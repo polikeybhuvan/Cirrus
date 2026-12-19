@@ -1,0 +1,52 @@
+# Opt-in overlay for a temporary public portfolio preview.
+# This is intended for local demos only. It does not configure durable hosting.
+services:
+  demo-app:
+    image: nginx:alpine
+    container_name: cirrus-demo-sample-app
+    volumes:
+      - ./samples/public-demo:/usr/share/nginx/html:ro
+    networks:
+      - cirrus-network
+    restart: unless-stopped
+
+  backend:
+    networks:
+      - default
+      - cirrus-network
+    environment:
+      CIRRUS_PUBLIC_DEMO_READ_ONLY: "true"
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: cirrus-network
+      traefik.http.routers.cirrus-demo-api.rule: PathPrefix(`/api`)
+      traefik.http.routers.cirrus-demo-api.entrypoints: web
+      traefik.http.routers.cirrus-demo-api.priority: "100"
+      traefik.http.routers.cirrus-demo-api.service: cirrus-demo-api
+      traefik.http.services.cirrus-demo-api.loadbalancer.server.port: "5000"
+
+  frontend:
+    networks:
+      - default
+      - cirrus-network
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: /api
+        NEXT_PUBLIC_DEMO_MODE: "true"
+        NEXT_PUBLIC_DEMO_APP_URL: ${CIRRUS_DEMO_APP_URL:-}
+    environment:
+      NEXT_PUBLIC_API_URL: /api
+      NEXT_PUBLIC_DEMO_MODE: "true"
+      NEXT_PUBLIC_DEMO_APP_URL: ${CIRRUS_DEMO_APP_URL:-}
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: cirrus-network
+      traefik.http.routers.cirrus-demo-web.rule: PathPrefix(`/`)
+      traefik.http.routers.cirrus-demo-web.entrypoints: web
+      traefik.http.routers.cirrus-demo-web.priority: "1"
+      traefik.http.routers.cirrus-demo-web.service: cirrus-demo-web
+      traefik.http.services.cirrus-demo-web.loadbalancer.server.port: "3000"
+
+networks:
+  cirrus-network:
+    external: true
